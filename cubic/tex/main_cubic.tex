@@ -658,7 +658,8 @@ planar graph, the empty crossing pattern suffices.
     $G$ in the enumeration and every set $F\subseteq E(G)$ with $|F|\leq 2$,
     the computation found a crossing pattern $M$ such that $G_M$ is planar and
     $F\cap\operatorname{supp}(M)=\varnothing$.  Thus every edge of $F$ is
-    uncrossed in the resulting 1-planar drawing.
+    uncrossed in the resulting 1-planar drawing.  The complete computation
+    took 32 hours 21 minutes on the 48-core machine.
 \end{proof}
 
 \begin{claim}\label{clm:flexible26}
@@ -702,11 +703,11 @@ planar graph, the empty crossing pattern suffices.
     directly in the second pass.
 
     Together with the $181{,}227$ unchanged graphs of larger girth, the first
-    pass processed $4{,}881{,}876$ records.  It completed $4{,}881{,}171$ of
-    them and retained 705 cores.  The second pass expanded these cores into
-    $8{,}460$ order-26 parents and verified every parent as $1$-flexible.  No
-    record remained unresolved.  The two solver passes took 22.97 hours and
-    26 minutes, respectively, on the 48-core machine.
+    pass processed $4{,}881{,}876$ records.  It completed $4{,}881{,}092$ of
+    them and retained 784 cores.  The second pass expanded these cores into
+    $9{,}287$ order-26 parents and verified every parent as $1$-flexible.  No
+    record remained unresolved.  The complete computation took 34 hours 28
+    minutes on the 48-core machine.
 \end{proof}
 
 \begin{claim}\label{clm:girth5-28}
@@ -802,10 +803,10 @@ The running times for the five computations are summarized in
 \cref{tab:cubic28-runtime}.  All five computations are complete.
 
 For Claim~3, preparation reduced the $31{,}478{,}465$ input graphs to
-$4{,}881{,}876$ records.  The first solver pass took 22.97 hours and retained
-705 hard cores.  Expanding these cores into $8{,}460$ concrete parents and
-verifying them directly took another 26 minutes.  Thus Claim~3 took about
-23 hours 24 minutes of measured solver time.
+$4{,}881{,}876$ records.  The first solver pass took 33 hours 46 minutes and
+retained 784 hard cores.  Expanding these cores into $9{,}287$ concrete
+parents and verifying them directly took about 38 minutes.  The complete
+computation took 34 hours 28 minutes.
 
 For Claim~4, classifying the $652{,}157{,}758$ input graphs took about 12 hours
 on the 48-core machine.  The computation found $254{,}354{,}420$ direct
@@ -823,66 +824,101 @@ directly as 1-planar.  The complete computation took 52.5 hours on the
     \centering
     \caption{Measured wall-clock times on 48 cores.}
     \label{tab:cubic28-runtime}
-    \begin{tabular}{@{}lrrc@{}}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrr@{}}
         \toprule
-        computation & instances & running time & verified \\
+        computation & instances & running time \\
         \midrule
-        \cref{clm:flexible22} & $1{,}538{,}493$ & 17 hours 49 minutes & yes \\
-        \cref{clm:flexible24} & $1{,}620{,}470$ & 41 hours 21 minutes & yes \\
-        \cref{clm:flexible26} & $4{,}881{,}876+8{,}460^\ast$ & 23 hours 24 minutes & yes \\
-        \cref{clm:girth5-28}  & $3{,}788{,}793+1{,}508{,}639^\ast$ & 52.5 hours & yes \\
-        \cref{clm:girth6-28}  & $4{,}624{,}501$ & 3 days & yes \\
+        \cref{clm:flexible22} & $1{,}538{,}493$ & 17 hours 50 minutes \\
+        \cref{clm:flexible24} & $1{,}620{,}470$ & 32 hours 20 minutes \\
+        \cref{clm:flexible26} & $4{,}881{,}876+9{,}287^\ast$ & 34 hours 30 minutes \\
+        \cref{clm:girth5-28}  & $3{,}788{,}793+1{,}508{,}639^\ast$ & 52 hours 30 minutes \\
+        \cref{clm:girth6-28}  & $4{,}624{,}501$ & 72 hours \\
         \bottomrule
-    \end{tabular}
+    \end{tabular*}
     \par\smallskip
     {\footnotesize $^\ast$First-pass records plus directly verified fallback parents.\par}
 \end{table}
 
 \begin{theorem}\label{thm:cubic28}
-    Every simple cubic graph with at most 28 vertices is 1-planar.
+    Every simple subcubic graph with at most 28 vertices is 1-planar.
 \end{theorem}
 
 \begin{proof}
-    A planar graph is $k$-flexible for every $k$, so every obstruction to a
-    flexibility statement below is nonplanar.  We first apply the flexibility
-    results at the smaller orders.  If a subcubic graph of order at most 22
-    were not $3$-flexible, a smallest such graph would be biconnected, cubic,
-    and triangle-free by
-    \cref{lem:flexibility-core}, contrary to \cref{clm:flexible22}.  Thus every
-    subcubic graph of order at most 22 is $3$-flexible.  It follows from
-    \cref{lem:order24-reduction,clm:flexible24} that every cubic graph of order
-    at most 24 is $2$-flexible.  A smallest subcubic graph of order at most 24
-    that is not $2$-flexible would again be cubic by
-    \cref{lem:flexibility-core}; consequently, every subcubic graph of order
-    at most 24 is $2$-flexible.
+    First, we provide a high-level overview of the proof.  For integers
+    $k,n\geq 0$, let $\mathcal P_k(n)$ denote the statement that every
+    subcubic graph of order at most $n$ is $k$-flexible.  Our goal is to prove
+    $\mathcal P_0(28)$.  By \cref{lem:flexibility-core}, a smallest
+    counterexample would be biconnected, cubic, and triangle-free.
+    Let $G$ be such a graph of order 28, and consider its girth.
+    If its girth is five (resp., at least six), then $G$ is 1-planar by
+    \cref{clm:girth5-28} (resp., \cref{clm:girth6-28}). Hence, we may
+    assume that $G$ contains a 4-cycle
+    $C=(v_0,v_1,v_2,v_3)$. Delete $C$ and replace it by adjacent vertices
+    $a,b$, where $a$ is joined to the external neighbors of $v_0,v_1$ and
+    $b$ to those of $v_2,v_3$.  The resulting graph $H$ has order 26.
+    By \cref{lem:4-cycle-expansion}, a 1-planar drawing of $H$ in which $ab$
+    is uncrossed expands to a 1-planar drawing of $G$.  Such a drawing of
+    $H$ exists if $\mathcal P_1(26)$ holds. Thus, we reduced
+    $\mathcal P_0(28)$ to $\mathcal P_1(26)$.
 
-    We next show that every subcubic graph of order at most 26 is
-    $1$-flexible.  Suppose otherwise, and choose a smallest counterexample
-    $G$.  By \cref{lem:flexibility-core}, the graph $G$ is biconnected, cubic,
-    and triangle-free.  The preceding paragraph excludes orders at most 24,
-    and a cubic graph has even order; hence $G$ has order 26.  Fix an edge
-    $e\in E(G)$.  If $G$ contains a 4-cycle, choose one of the
-    two reductions in \cref{lem:4-cycle-expansion} so that, when $e$ belongs
-    to the cycle, it is restored inside an endpoint disk.  In the resulting
-    graph of order 24, prescribe the edge $ab$ and, when $e$ lies outside the
-    cycle, its image.  Its $2$-flexibility gives a drawing that expands to a
-    drawing of $G$ in which $e$ is uncrossed.  If $G$ has no 4-cycle, then it
-    has girth at least five, so \cref{clm:flexible26} directly gives a
-    1-planar drawing in which $e$ is uncrossed.  Since $e$ was arbitrary,
-    both cases contradict the choice of $G$.
+    The statement $\mathcal P_1(26)$ is approached in the same way.  For graphs
+    of girth at least five, $1$-flexibility is established by
+    \cref{clm:flexible26}, whereas a 4-cycle reduces the problem to
+    $\mathcal P_2(24)$.  Finally,
+    \cref{lem:order24-reduction,clm:flexible24} reduce $\mathcal P_2(24)$ to
+    $\mathcal P_3(22)$. Next we prove each of the desired claims:
+    $\mathcal P_3(22)$, $\mathcal P_2(24)$, $\mathcal P_1(26)$, and $\mathcal P_0(28)$.
 
-    Finally, suppose that a subcubic graph of order at most 28 is not
-    1-planar, and choose a smallest such graph $G$.  By
-    \cref{lem:flexibility-core} with $k=0$, the graph $G$ is biconnected,
-    cubic, and triangle-free.  The preceding paragraph excludes orders at
-    most 26, and cubic graphs have even order; hence $G$ has order 28.  If $G$
-    contains a 4-cycle, apply
-    \cref{lem:4-cycle-expansion}.  The resulting graph has order 26, and its
-    $1$-flexibility provides a 1-planar drawing in which $ab$ is uncrossed;
-    this drawing expands to a 1-planar drawing of $G$.  Otherwise $G$ has
-    girth at least five.  If its girth is five, \cref{clm:girth5-28} applies;
-    if its girth is at least six, \cref{clm:girth6-28} applies.  Every case is
-    a contradiction.
+    \begin{itemize}
+        \item \emph{$\mathcal P_3(22)$.}
+        Since every planar graph is $k$-flexible,
+        \cref{lem:flexibility-core,clm:flexible22} imply
+        $\mathcal P_3(22)$.
+
+        \item \emph{$\mathcal P_2(24)$.}
+        By \cref{lem:order24-reduction}, applied using $\mathcal P_3(22)$ and
+        \cref{clm:flexible24}, every cubic graph of order at most 24 is
+        $2$-flexible.  By \cref{lem:flexibility-core}, this implies
+        $\mathcal P_2(24)$.
+
+        \item \emph{$\mathcal P_1(26)$.}
+        Suppose that $\mathcal P_1(26)$ is false, and let $G$ be a smallest
+        subcubic graph of order at most 26 that is not $1$-flexible.  By
+        \cref{lem:flexibility-core}, the graph $G$ is biconnected, cubic, and
+        triangle-free.  It is also nonplanar.  Since $2$-flexibility implies
+        $1$-flexibility, $\mathcal P_2(24)$ gives $|V(G)|>24$.  As a cubic
+        graph has even order, $G$ has order 26.
+
+        Fix an edge $e\in E(G)$.  If $G$ contains a 4-cycle, choose one of the
+        two constructions in \cref{lem:4-cycle-expansion} so that, when $e$
+        belongs to the cycle, it is restored inside an endpoint disk.  Let
+        $H$ be the resulting graph of order 24.  Prescribe $ab$ in $H$ and,
+        when $e$ lies outside the cycle, also prescribe its image in $H$.
+        By $\mathcal P_2(24)$, these edges are uncrossed in some 1-planar
+        drawing of $H$.  Expanding this drawing gives a 1-planar drawing of
+        $G$ in which $e$ is uncrossed.  If $G$ has no 4-cycle, then it has
+        girth at least five, and \cref{clm:flexible26} gives the same
+        conclusion.  Since $e$ was arbitrary, $G$ is $1$-flexible, a
+        contradiction.  Thus $\mathcal P_1(26)$ holds.
+
+        \item \emph{$\mathcal P_0(28)$.}
+        Suppose that $\mathcal P_0(28)$ is false, and let $G$ be a smallest
+        subcubic non-1-planar graph of order at most 28.  By
+        \cref{lem:flexibility-core} with $k=0$, the graph $G$ is biconnected,
+        cubic, and triangle-free.  Since $1$-flexibility implies
+        1-planarity, $\mathcal P_1(26)$ gives $|V(G)|>26$.  As a cubic graph
+        has even order, $G$ has order 28.
+
+        If $G$ contains a 4-cycle, form the graph $H$ from
+        \cref{lem:4-cycle-expansion}.  The graph $H$ has order 26, so
+        $\mathcal P_1(26)$ provides a 1-planar drawing of $H$ in which $ab$
+        is uncrossed.  By \cref{lem:4-cycle-expansion}, this drawing expands
+        to a 1-planar drawing of $G$.  If $G$ has no 4-cycle, then it has
+        girth at least five.  If its girth is five,
+        \cref{clm:girth5-28} applies; if its girth is at least six,
+        \cref{clm:girth6-28} applies.  Every case contradicts the choice of
+        $G$.  Thus $\mathcal P_0(28)$ holds.
+    \end{itemize}
 \end{proof}
 
 
