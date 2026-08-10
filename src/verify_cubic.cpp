@@ -35,7 +35,7 @@ void requireSatisfiable(
 /// Encode an order-at-most-62 adjacency list as one graph6 record.
 std::string graph6(const AdjListTy& adjList) {
   const int n = static_cast<int>(adjList.size());
-  CHECK(1 <= n && n <= 62, "cubic residue requires small graph6 order");
+  CHECK(1 <= n && n <= 62, "unresolved graph requires small graph6 order");
   std::string result(1, static_cast<char>(n + 63));
   int value = 0;
   int bits = 0;
@@ -748,8 +748,8 @@ std::vector<AdjListTy> claim3Parents(
 }
 
 void verifyClaim3b(
-    GraphList& graphs, const Params& params, std::ofstream& residue,
-    const std::string& residueFilename) {
+    GraphList& graphs, const Params& params, std::ofstream& unresolved,
+    const std::string& unresolvedFilename) {
   const int numRecords = static_cast<int>(graphs.size());
   const auto start = std::chrono::steady_clock::now();
   int numCompletedRecords = 0;
@@ -782,10 +782,10 @@ void verifyClaim3b(
         verifyCubic26(26, parentEdges, params);
         num1Flexible++;
       } catch (const VerificationTimedOut& timeout) {
-        CHECK(residue.good(), "Claim 3b timeout has no residue file");
-        residue << graph6(parentAdj) << '\n';
-        residue.flush();
-        CHECK(residue.good(), "failed to write Claim 3b residue");
+        CHECK(unresolved.good(), "Claim 3b timeout has no unresolved file");
+        unresolved << graph6(parentAdj) << '\n';
+        unresolved.flush();
+        CHECK(unresolved.good(), "failed to write unresolved Claim 3b graph");
         numUnknown++;
         completed = false;
         LOG(
@@ -794,7 +794,7 @@ void verifyClaim3b(
             graphName.c_str(), parentIndex + 1,
             static_cast<int>(parents.size()), params.timeout,
             timeout.stage.c_str(), timeout.conflicts, timeout.decisions,
-            residueFilename.c_str());
+            unresolvedFilename.c_str());
       }
     }
     if (completed)
@@ -828,22 +828,22 @@ void verifyCubic(CMDOptions& options) {
   params.timeout = options.getInt("-timeout");
   CHECK(params.timeout >= 0, "verification timeout must be nonnegative");
 
-  const std::string residueFilename =
-      options.getCustomValue("verify-cubic-residue");
+  const std::string unresolvedFilename =
+      options.getCustomValue("verify-cubic-unresolved");
   CHECK(
-      params.timeout == 0 || !residueFilename.empty(),
+      params.timeout == 0 || !unresolvedFilename.empty(),
       "-verify-cubic with -timeout requires "
-      "-Cverify-cubic-residue=FILE");
-  std::ofstream residue;
-  if (!residueFilename.empty()) {
-    residue.open(residueFilename, std::ios::out | std::ios::trunc);
-    CHECK(residue.good(), "cannot open cubic-verification residue file");
+      "-Cverify-cubic-unresolved=FILE");
+  std::ofstream unresolved;
+  if (!unresolvedFilename.empty()) {
+    unresolved.open(unresolvedFilename, std::ios::out | std::ios::trunc);
+    CHECK(unresolved.good(), "cannot open unresolved-graph file");
   }
 
   auto graphs = genGraphs(options);
   if (options.hasCustomValue("claim3b")) {
     verifyClaim3b(
-        *graphs, params, residue, residueFilename);
+        *graphs, params, unresolved, unresolvedFilename);
     return;
   }
   const int numGraphs = graphs->size();
@@ -905,16 +905,17 @@ void verifyCubic(CMDOptions& options) {
         CHECK(false, "unsupported cubic verification input");
       }
     } catch (const VerificationTimedOut& timeout) {
-      CHECK(residue.good(), "cubic-verification timeout has no residue file");
-      residue << graph6(adj) << '\n';
-      residue.flush();
-      CHECK(residue.good(), "failed to write cubic-verification residue");
+      CHECK(unresolved.good(),
+            "cubic-verification timeout has no unresolved file");
+      unresolved << graph6(adj) << '\n';
+      unresolved.flush();
+      CHECK(unresolved.good(), "failed to write unresolved graph");
       numUnknown++;
       LOG(
           "verification timed out for %s after %d seconds during %s "
           "(%'llu conflicts, %'llu decisions); wrote it to %s",
           graphName.c_str(), params.timeout, timeout.stage.c_str(),
-          timeout.conflicts, timeout.decisions, residueFilename.c_str());
+          timeout.conflicts, timeout.decisions, unresolvedFilename.c_str());
     }
 
     LOG_EVERY_MS(30000, "verified %'d of %'d graphs", i + 1, numGraphs);

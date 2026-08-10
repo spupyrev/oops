@@ -188,41 +188,41 @@ cat verification/claim3-prepared/*.g6 |
 test "$(wc -l < verification/claim3.g6)" -eq 4881876
 ```
 
-### Verify records
+### Verify Claim 3a
 
 ```bash
 mkdir verification/claim3
-mkdir verification/claim3/pass1-logs verification/claim3/pass1-residues
-make_shards verification/claim3.g6 verification/claim3/pass1-shards
+mkdir verification/claim3/claim3a-logs verification/claim3/claim3a-unresolved
+make_shards verification/claim3.g6 verification/claim3/claim3a-shards
 
-printf '%s\0' verification/claim3/pass1-shards/shard-*.g6 | run_in_parallel '
+printf '%s\0' verification/claim3/claim3a-shards/shard-*.g6 | run_in_parallel '
     input=$1
     name=$(basename "$input" .g6)
     ./oops -i="$input" -verify-cubic -timeout=120 \
-      -Cverify-cubic-residue="verification/claim3/pass1-residues/$name.g6" \
-      -colors=0 > "verification/claim3/pass1-logs/$name.log" 2>&1
+      -Cverify-cubic-unresolved="verification/claim3/claim3a-unresolved/$name.g6" \
+      -colors=0 > "verification/claim3/claim3a-logs/$name.log" 2>&1
   '
 
-cat verification/claim3/pass1-residues/*.g6 | sort -u > verification/claim3/claim3b-input.g6
+cat verification/claim3/claim3a-unresolved/*.g6 | sort -u > verification/claim3/claim3b-input.g6
 
-mkdir verification/claim3/claim3b-logs verification/claim3/claim3b-residues
+claim3a_planar=$(sum_counter '#planar' verification/claim3/claim3a-logs/*.log)
+claim3a_1planar=$(sum_counter '#1-planar' verification/claim3/claim3a-logs/*.log)
+claim3a_unknown=$(sum_counter '#unknown' verification/claim3/claim3a-logs/*.log)
+test "$((claim3a_planar + claim3a_1planar + claim3a_unknown))" -eq 4881876
+test "$claim3a_unknown" -eq "$(wc -l < verification/claim3/claim3b-input.g6)"
+```
+
+### Verify Claim 3b
+
+```bash
+mkdir verification/claim3/claim3b-logs
 make_shards verification/claim3/claim3b-input.g6 verification/claim3/claim3b-shards
 printf '%s\0' verification/claim3/claim3b-shards/shard-*.g6 | run_in_parallel '
     input=$1
     name=$(basename "$input" .g6)
-    ./oops -i="$input" -verify-cubic -Cclaim3b -timeout=120 \
-      -Cverify-cubic-residue="verification/claim3/claim3b-residues/$name.g6" \
+    ./oops -i="$input" -verify-cubic -Cclaim3b \
       -colors=0 > "verification/claim3/claim3b-logs/$name.log" 2>&1
   '
-
-cat verification/claim3/claim3b-residues/*.g6 | sort -u > verification/claim3/claim3b-residue.g6
-test ! -s verification/claim3/claim3b-residue.g6
-
-claim3_planar=$(sum_counter '#planar' verification/claim3/pass1-logs/*.log)
-claim3_1planar=$(sum_counter '#1-planar' verification/claim3/pass1-logs/*.log)
-claim3_unknown=$(sum_counter '#unknown' verification/claim3/pass1-logs/*.log)
-test "$((claim3_planar + claim3_1planar + claim3_unknown))" -eq 4881876
-test "$claim3_unknown" -eq "$(wc -l < verification/claim3/claim3b-input.g6)"
 
 claim3b_records=$(wc -l < verification/claim3/claim3b-input.g6)
 claim3b_parents=$(sum_counter '#claim3b-parents' verification/claim3/claim3b-logs/*.log)
@@ -272,40 +272,41 @@ test "$(wc -l < verification/claim4.g6)" -eq 3788793
 
 ```bash
 mkdir verification/claim4/certificate-logs \
-      verification/claim4/certificate-residues
+      verification/claim4/certificate-unresolved
 make_shards verification/claim4.g6 verification/claim4/certificate-shards
 
 printf '%s\0' verification/claim4/certificate-shards/shard-*.g6 | run_in_parallel '
     input=$1
     name=$(basename "$input" .g6)
     ./oops -i="$input" -verify-cubic -timeout=60 \
-      -Cverify-cubic-residue="verification/claim4/certificate-residues/$name.g6" \
+      -Cverify-cubic-unresolved="verification/claim4/certificate-unresolved/$name.g6" \
       -colors=0 > "verification/claim4/certificate-logs/$name.log" 2>&1
   '
 
-cat verification/claim4/certificate-residues/*.g6 | sort -u > verification/claim4/residue.g6
+cat verification/claim4/certificate-unresolved/*.g6 | sort -u \
+  > verification/claim4/unresolved.g6
 
 claim4_planar=$(sum_counter '#planar' verification/claim4/certificate-logs/*.log)
 claim4_1planar=$(sum_counter '#1-planar' verification/claim4/certificate-logs/*.log)
 claim4_unknown=$(sum_counter '#unknown' verification/claim4/certificate-logs/*.log)
 test "$((claim4_planar + claim4_1planar + claim4_unknown))" -eq 3788793
-test "$claim4_unknown" -eq "$(wc -l < verification/claim4/residue.g6)"
+test "$claim4_unknown" -eq "$(wc -l < verification/claim4/unresolved.g6)"
 ```
 
-### Verify residue parents
+### Verify unresolved parents
 
 ```bash
 paste <(cat verification/claim4-biconnected-nonplanar/*.g6) \
       <(cat verification/claim4-classified/*.txt) |
 awk '
-  FILENAME == ARGV[1] { residue[$1] = 1; next }
-  NF == 3 && ($3 in residue) { print $1; found[$3] = 1 }
-  END { for (code in residue) if (!(code in found)) exit 1 }
-' verification/claim4/residue.g6 - |
-sort --parallel="$JOBS" -u > verification/claim4-residue-parents.g6
+  FILENAME == ARGV[1] { unresolved[$1] = 1; next }
+  NF == 3 && ($3 in unresolved) { print $1; found[$3] = 1 }
+  END { for (code in unresolved) if (!(code in found)) exit 1 }
+' verification/claim4/unresolved.g6 - |
+sort --parallel="$JOBS" -u > verification/claim4-unresolved-parents.g6
 
 mkdir verification/claim4/parent-logs
-make_shards verification/claim4-residue-parents.g6 verification/claim4/parent-shards
+make_shards verification/claim4-unresolved-parents.g6 verification/claim4/parent-shards
 
 printf '%s\0' verification/claim4/parent-shards/shard-*.g6 | run_in_parallel '
     input=$1
@@ -314,7 +315,7 @@ printf '%s\0' verification/claim4/parent-shards/shard-*.g6 | run_in_parallel '
       > "verification/claim4/parent-logs/$name.log" 2>&1
   '
 
-claim4_parent_count=$(wc -l < verification/claim4-residue-parents.g6)
+claim4_parent_count=$(wc -l < verification/claim4-unresolved-parents.g6)
 test "$(sum_counter '#1-planar' verification/claim4/parent-logs/*.log)" \
   -eq "$claim4_parent_count"
 test "$(sum_counter '#non-1-planar' verification/claim4/parent-logs/*.log)" -eq 0
