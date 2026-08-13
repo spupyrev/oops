@@ -6,6 +6,7 @@
 
 \usepackage{graphicx}
 \usepackage{subcaption}
+\usepackage{tikz}
 \usepackage{amsmath, amssymb, amsthm}
 \usepackage{mathtools}
 \DeclarePairedDelimiter\ceil{\lceil}{\rceil}
@@ -193,11 +194,11 @@ TODO: merge two tables
 
 \subsection{Building Blocks}
 
-Our goal is to find the \emph{smallest subcubic non-1-planar} graphs.  We order
-graphs lexicographically by $(|V|,|E|)$ and let $G$ be a minimum non-1-planar
-graph of maximum degree at most three.  Thus every smaller subcubic graph is
-1-planar. TODO: define \df{smallest}
+Our goal is to find the \emph{smallest subcubic non-1-planar} graphs.
+Throughout this section, a \df{smallest} graph in a class is a graph of
+minimum order in that class.
 
+\begin{comment}
 Our first goal is to show that a smallest subcubic non-1-planar graph is biconnected, cubic, and triangle-free.
 
 \begin{lemma}
@@ -250,7 +251,6 @@ Our first goal is to show that a smallest subcubic non-1-planar graph is biconne
     \end{enumerate}
 \end{proof}
 
-\begin{comment}
 A \df{planar two-terminal patch} is a planar graph $P$ with two designated
 vertices $a,b$ that lie on a common face in some planar embedding of $P$.
 To replace an edge $xy$ by $P$, delete $xy$, insert a disjoint copy of $P$,
@@ -272,7 +272,6 @@ and add the edges $xa$ and $yb$.
     curve.  Thus $yb$ inherits the possible crossing of $xy$, while all other
     edges of the replacement are uncrossed.
 \end{proof}
-\end{comment}
 
 \begin{lemma}
     \label{lem:minimal-triangle-free}
@@ -315,9 +314,10 @@ and add the edges $xa$ and $yb$.
     A smallest subcubic non-1-planar graph is biconnected, cubic, and
     triangle-free.
 \end{corollary}
+\end{comment}
 
-We next strengthen \cref{cor:minimal-subcubic} by prescribing edges that must
-remain uncrossed.  A graph $G$ is \df{$k$-flexible} if, for every set
+We next consider drawings in which prescribed edges must remain uncrossed.
+A graph $G$ is \df{$k$-flexible} if, for every set
 $F\subseteq E(G)$ with $|F|\leq k$, it has a 1-planar drawing in which every
 edge of $F$ is uncrossed.  In particular, $0$-flexibility is equivalent to
 1-planarity.
@@ -329,46 +329,85 @@ edge of $F$ is uncrossed.  In particular, $0$-flexibility is equivalent to
 \end{lemma}
 
 \begin{proof}
-    Let $G$ be such a graph.  For any set $F\subseteq E(G)$ with $|F|\leq k$,
-    distribute the edges of $F$ among the components or blocks of $G$.  Every
-    proper component or block is smaller than $G$ and is therefore
-    $k$-flexible.  Its drawing may consequently be chosen with its part of
-    $F$ uncrossed.  Placing component drawings in disjoint regions, or block
-    drawings in disjoint wedges at their common cut vertices, gives the
-    required drawing of $G$.  Hence $G$ is biconnected.
+    Let $G$ be a smallest subcubic graph that is not $k$-flexible.  Fix a set
+    $F\subseteq E(G)$ with $|F|\leq k$ for which no 1-planar drawing of $G$
+    keeps every edge of $F$ uncrossed.
 
-    A biconnected graph with a vertex of degree at most one is either a single
-    vertex or a single edge, and is therefore $k$-flexible.  It remains to
-    exclude a vertex $v$ of degree two.  Let its neighbors be
-    $u$ and $w$.  If $uw\notin E(G)$, delete $v$ and add $uw$.  Retain every
-    prescribed edge outside $uv,vw$, and prescribe $uw$ if $uv$ or $vw$
-    belongs to $F$.  Subdividing an uncrossed drawing of $uw$ restores both
-    $uv$ and $vw$ without crossings.
+    We first show that $G$ is biconnected.  Suppose otherwise.  If $G$ is
+    disconnected, then each of its components has smaller order and is
+    therefore $k$-flexible.  Draw each component with its edges of $F$
+    uncrossed and place the drawings in disjoint regions.  This gives a
+    1-planar drawing of $G$ in which every edge of $F$ is uncrossed, a
+    contradiction.  Hence $G$ is connected and has a cut vertex.  Every
+    block of $G$ has smaller order and is therefore $k$-flexible.  Draw each
+    block with its edges of $F$ uncrossed and place the drawings in disjoint
+    wedges around their common cut vertices.  Again, every edge of $F$ is
+    uncrossed, a contradiction.  Thus $G$ is biconnected.
 
-    Suppose instead that $uw\in E(G)$.  If $u$ and $w$ have another common
-    neighbor $x$, then either $G$ is planar or $x$ is a cut vertex, contrary
-    to the preceding paragraph.  Otherwise identify $u,v,w$ to a single
-    vertex.  The resulting graph is simple and subcubic.  Retain prescribed
-    edges outside the triangle, map its prescribed attachment edges to their
-    images, and omit its prescribed internal edges.  Expanding the identified
-    vertex inside a disk restores the triangle, keeps its internal edges
-    uncrossed, and preserves the crossing status of every mapped attachment.
+    We next show that $G$ is cubic.  Suppose otherwise.  Since $G$ is
+    biconnected, it has a vertex $v$ of degree two.  Let $u$ and $w$ be its
+    neighbors, and consider three cases.
+    \begin{enumerate}[(a)]
+        \item Suppose $uw\notin E(G)$.  Remove $v$ and insert $uw$, obtaining
+        a smaller subcubic graph $H$.  Let $F_H$ contain every edge of $F$
+        outside $\{uv,vw\}$, and include $uw$ if $F$ contains $uv$ or $vw$.
+        Then $|F_H|\leq |F|$, so $H$ has a 1-planar drawing in which every
+        edge of $F_H$ is uncrossed.  Subdividing $uw$ into the path
+        $(u,v,w)$ gives such a drawing of $G$, a contradiction.
+
+        \item Suppose $uw\in E(G)$ and $u,w$ have another common neighbor
+        $x$.  If $V(G)=\{u,v,w,x\}$, then $G$ is the planar diamond graph and
+        hence is $k$-flexible, a contradiction.  Otherwise $x$ is a cut
+        vertex, contradicting biconnectivity.
+
+        \item Suppose $uw\in E(G)$ and $u,w$ have no other common neighbor.
+        Contract the triangle $(u,v,w)$ to a single vertex, obtaining a
+        smaller simple subcubic graph $H$.  Retain every prescribed edge
+        outside the triangle, map each prescribed attachment to its image in
+        $H$, and omit prescribed edges of the triangle.  The resulting set
+        $F_H$ has size at most $|F|$.  Expand the contracted vertex in a
+        drawing of $H$ in which every edge of $F_H$ is uncrossed.  The
+        triangle is drawn without crossings, and every prescribed attachment
+        remains uncrossed.  This gives the required drawing of $G$, a
+        contradiction.
+    \end{enumerate}
     Thus $G$ is cubic.
 
-    Finally, let $T$ be a triangle.  If its three external neighbors are
-    distinct, contract $T$ to $z$.  Map a prescribed attachment $v_ix_i$ to
-    $zx_i$, retain prescribed outside edges, and omit prescribed triangle
-    edges from the mapped set; the map does not increase its size.  Expanding
-    an uncrossed mapped attachment and drawing the triangle inside the vertex
-    disk preserves every prescribed edge.  In the repeated-neighbor cases,
-    apply the iterative two-terminal replacement used in the proof of
-    \cref{lem:minimal-triangle-free}.  The prescribed-edge construction in
-    \cref{lem:two-terminal-replacement} does not increase the number of
-    prescribed edges.  Every case therefore reduces to a smaller subcubic
-    graph, a contradiction.
+    Finally, suppose that $G$ contains a triangle $T=(u,v,w)$.  Let
+    $u',v',w'$ be the respective neighbors of its vertices outside $T$, and
+    consider three cases.
+    \begin{enumerate}[(a)]
+        \item Suppose $u',v',w'$ are pairwise distinct.  Contract $T$ to a
+        single vertex, obtaining a smaller simple subcubic graph $H$.  Retain
+        every prescribed edge outside $T$, map each prescribed attachment to
+        its image in $H$, and omit prescribed edges of $T$.  The resulting
+        set $F_H$ has size at most $|F|$.  Expanding the contracted vertex in
+        a drawing of $H$ in which every edge of $F_H$ is uncrossed gives a
+        drawing of $G$ in which every edge of $F$ is uncrossed, a
+        contradiction.
+
+        \item Suppose $u'=v'=w'$.  Then $G=K_4$ is planar and hence
+        $k$-flexible, a contradiction.
+
+        \item Otherwise, after relabeling, $u'=v'=x$ and $w'=y\ne x$.  The
+        vertices $u,v,w,x$ induce a diamond.  Let $p$ be the third neighbor
+        of $x$.  If $p=y$, then $y$ is a cut vertex, contradicting
+        biconnectivity.  Hence $p\ne y$.
+
+        Contract the diamond to a single vertex $z$, obtaining a smaller
+        simple subcubic graph $H$.  Retain every prescribed edge disjoint
+        from the diamond, map $xp$ to $zp$ and $wy$ to $zy$ when they are
+        prescribed, and omit prescribed edges of the diamond.  The resulting
+        set $F_H$ has size at most $|F|$.  In a drawing of $H$ in which every
+        edge of $F_H$ is uncrossed, expand $z$ inside a small disk into the
+        diamond.  This gives a drawing of $G$ in which every edge of $F$ is
+        uncrossed, a contradiction.
+    \end{enumerate}
+    Hence $G$ is triangle-free.
+
 \end{proof}
 
-\begin{lemma}[4-cycle expansion]\label{lem:4-cycle-expansion}
+\begin{lemma}\label{lem:4-cycle-expansion}
     Let $G$ be a triangle-free cubic graph containing the cycle
     $C=(v_0,v_1,v_2,v_3)$, and let $x_i$ be the neighbor of $v_i$ outside
     $C$.  Form $H$ by deleting $C$, adding adjacent vertices $a,b$, joining
@@ -390,23 +429,30 @@ edge of $F$ is uncrossed.  In particular, $0$-flexibility is equivalent to
     $ab$ and small neighborhoods of its endpoints.  Inside the disk, split
     $a$ into $v_0,v_1$, split $b$ into $v_2,v_3$, and preserve the four
     external incidences.  Up to reflection, the four possible boundary orders
-    are
-    \[
-       0123,\quad 0132,\quad 0231,\quad 0321.
-    \]
-    For part (i), the first and last orders require no crossing, while the
-    other two use the single crossing $c_1\mathbin\times c_3$.  For part (ii),
-    the first and last again require no crossing, while the other two use
-    $c_3\mathbin\times s_1$.  These cases exhaust the endpoint rotations.  In
-    every case the crossing pairs form a matching, their planarizations were
-    verified to be planar with the prescribed boundary order, and the edges
-    required in the corresponding part remain uncrossed.
+    are $0123$, $0132$, $0231$, and $0321$.  The first row of
+    \cref{fig:4-cycle-expansion} gives an expansion for each order.  The first
+    and last drawings are crossing-free, while the other two use the crossing
+    $c_1\mathbin\times c_3$.  This proves (i).  For (ii), the crossing-free
+    drawings again apply to the first and last orders.  The second row shows
+    the required alternatives for the other two orders; their only crossing
+    is $c_3\mathbin\times s_1$, so $c_0,c_1,c_2$ remain uncrossed.
 \end{proof}
+
+\begin{figure}[!ht]
+    \centering
+    \input{pics/four_cycle_expansion}
+    \caption{Local drawings for \cref{lem:4-cycle-expansion}.  The dashed
+    circle bounds the replacement disk, and the labels below the drawings
+    give the cyclic orders of the attachments.  The first row proves
+    part~(i).  The second row gives the alternative drawings needed for
+    part~(ii) in the two nontrivial orders.}
+    \label{fig:4-cycle-expansion}
+\end{figure}
 
 The analogous construction pairing $x_1,x_2$ at $a$ and $x_3,x_0$ at $b$
 gives the corresponding second expansion.
 
-\begin{lemma}[4-cycle reduction through order 24]\label{lem:order24-reduction}
+\begin{lemma}\label{lem:order24-reduction}
     Suppose every subcubic graph of order at most 22 is $3$-flexible and
     every biconnected, nonplanar cubic graph of order 24 and girth at least
     five is $2$-flexible.  Then every cubic graph of order at most 24 is
@@ -441,7 +487,7 @@ Consequently, it suffices to verify $3$-flexibility for biconnected,
 triangle-free cubic graphs of order at most 22 and $2$-flexibility for
 biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 
-\begin{lemma}[5-cycle-to-path expansion]\label{lem:5-cycle-path-expansion}
+\begin{lemma}\label{lem:5-cycle-path-expansion}
     Let $C=(v_0,\ldots,v_4)$ be a chordless 5-cycle in a cubic graph $G$,
     and let $x_i$ be the neighbor of $v_i$ outside $C$.  Suppose that the
     vertices $x_0,\ldots,x_4$ are distinct.  Write $c_i=v_iv_{i+1}$ and
@@ -454,32 +500,22 @@ biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 \begin{proof}
     Take a regular neighborhood of the uncrossed path $abc$.  Up to
     reflection, the five attachment portions have the four boundary orders
-    shown in \cref{tab:5-cycle-path-expansion}.  For each order, the table
-    lists a matching of crossing pairs whose planarization was verified to be
-    planar with the prescribed boundary order.  The only old attachment used
-    in a local crossing is $s_2=v_2x_2$, which is uncrossed outside the
-    neighborhood.  Replacing the path by the corresponding local drawing of
-    the 5-cycle therefore gives a 1-planar drawing of $G$.
+    shown in \cref{fig:5-cycle-path-expansion}.  The figure gives a local
+    drawing of the 5-cycle for each order.  The only attachment used in a
+    local crossing is $s_2=v_2x_2$, which is uncrossed outside the
+    neighborhood.  Replacing the path by the corresponding drawing therefore
+    gives a 1-planar drawing of $G$.
 \end{proof}
 
-\begin{table}[!ht]
+\begin{figure}[!ht]
     \centering
-    \caption{Crossing pairs for the 5-cycle-to-path expansion.}
-    \label{tab:5-cycle-path-expansion}
-    \begin{tabular}{@{}>{$}c<{$}@{\qquad}>{$}l<{$}@{}}
-        \toprule
-        \multicolumn{1}{c}{boundary order} &
-        \multicolumn{1}{c}{crossing pairs} \\
-        \midrule
-        01234&\varnothing\\
-        01243&c_2\mathbin\times c_4\\
-        01342&c_4\mathbin\times s_2\\
-        01432&c_1\mathbin\times c_4\\
-        \bottomrule
-    \end{tabular}
-\end{table}
+    \input{pics/five_cycle_path_expansion}
+    \caption{Local drawings for \cref{lem:5-cycle-path-expansion}.  The
+    labels below the drawings give the cyclic orders of the attachments.}
+    \label{fig:5-cycle-path-expansion}
+\end{figure}
 
-\begin{lemma}[Overlapping 5-cycle expansion]
+\begin{lemma}
     \label{lem:overlapping-5-cycle-expansion}
     Let $C=(v_0,\ldots,v_4)$ be a 5-cycle in a cubic graph $G$ of girth five,
     and let $x_i$ be the neighbor of $v_i$ outside $C$.  Suppose that the
@@ -503,33 +539,24 @@ biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 
     Take a regular neighborhood of the uncrossed path in $K$.  Its five
     attachment portions occur, up to reflection, in the four boundary orders
-    listed in \cref{tab:overlapping-5-cycle-expansion}.  The local drawings in
-    \cref{tab:overlapping-5-cycle-expansion} restore the seven-vertex patch.
-    Here $d_0=v_0x_0$ and $d_3=v_3x_3$.  Every displayed crossing uses two
-    edges of the restored patch, so no further edge of the drawing of $K$
-    must be kept uncrossed.  The four rows exhaust the boundary orders.  In
-    every row the crossing pairs form a matching, and their planarizations
-    were verified to be planar with the prescribed boundary order.
+    shown in \cref{fig:overlapping-5-cycle-expansion}.  The figure gives a
+    local drawing that restores the seven-vertex patch for each order.  Here
+    $d_0=v_0x_0$ and $d_3=v_3x_3$.  Every crossing uses two edges of the
+    restored patch, so no further edge of the drawing of $K$ must be kept
+    uncrossed.
 \end{proof}
 
-\begin{table}[!ht]
+\begin{figure}[!ht]
     \centering
-    \caption{Crossing pairs for the overlapping 5-cycle expansion.}
-    \label{tab:overlapping-5-cycle-expansion}
-    \begin{tabular}{@{}>{$}c<{$}@{\qquad}>{$}l<{$}@{}}
-        \toprule
-        \multicolumn{1}{c}{boundary order} &
-        \multicolumn{1}{c}{crossing pairs} \\
-        \midrule
-        01234&c_4\mathbin\times d_3\\
-        01243&\{c_2\mathbin\times c_4,d_0\mathbin\times d_3\}\\
-        01342&c_3\mathbin\times d_0\\
-        01432&c_2\mathbin\times d_0\\
-        \bottomrule
-    \end{tabular}
-\end{table}
+    \input{pics/overlapping_five_cycle_expansion}
+    \caption{Local drawings for
+    \cref{lem:overlapping-5-cycle-expansion}.  Vertices $x_0,x_3$ belong to
+    the second 5-cycle; the labels below the drawings give the cyclic orders
+    of the five attachments leaving the restored patch.}
+    \label{fig:overlapping-5-cycle-expansion}
+\end{figure}
 
-\begin{lemma}[Contracted 5-cycle expansion]\label{lem:5-cycle-star-expansion}
+\begin{lemma}\label{lem:5-cycle-star-expansion}
     Let $C=(v_0,\ldots,v_4)$ be a chordless 5-cycle in a cubic graph $G$,
     and let $x_i$ be the neighbor of $v_i$ outside $C$.  Suppose that the
     vertices $x_0,\ldots,x_4$ are distinct, and let $J$ be obtained by

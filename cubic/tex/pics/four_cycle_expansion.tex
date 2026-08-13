@@ -1,0 +1,120 @@
+\begin{tikzpicture}[
+    x=0.78cm,
+    y=0.78cm,
+    patch vertex/.style={circle,draw,line width=0.4pt,fill=white,
+        inner sep=0.35pt,font=\tiny},
+    boundary vertex/.style={circle,fill=black,inner sep=1.15pt},
+    cycle edge/.style={draw=black,line width=0.75pt},
+    attachment/.style={draw=black!55,line width=0.55pt},
+    crossing edge/.style={draw=black,line width=0.75pt,
+        preaction={draw=white,line width=1.65pt}},
+    disk/.style={draw=black!35,dashed,line width=0.45pt}
+]
+
+% Common drawing commands.  Each scope uses a distinct name prefix.
+\newcommand{\fourdisk}{\draw[disk] (0,0) circle[radius=1.48];}
+\newcommand{\fourattachments}[1]{%
+    \foreach \i in {0,1,2,3}{\draw[attachment] (#1v\i)--(#1x\i);}}
+\newcommand{\fourcyclevertices}[1]{%
+    \foreach \i in {0,1,2,3}{\node[patch vertex] at (#1v\i) {\i};}}
+\newcommand{\fourboundaryvertices}[1]{%
+    \foreach \i in {0,1,2,3}{\node[boundary vertex] at (#1x\i) {};}}
+
+% Ordinary expansion, boundary order 0123.
+\begin{scope}[shift={(0,2.35)}]
+    \fourdisk
+    \coordinate (A-x0) at (-1,1); \coordinate (A-x1) at (1,1);
+    \coordinate (A-x2) at (1,-1); \coordinate (A-x3) at (-1,-1);
+    \coordinate (A-v0) at (-.333,.333); \coordinate (A-v1) at (.333,.333);
+    \coordinate (A-v2) at (.333,-.333); \coordinate (A-v3) at (-.333,-.333);
+    \fourattachments{A-}
+    \draw[cycle edge] (A-v0)--(A-v1)--(A-v2)--(A-v3)--cycle;
+    \fourcyclevertices{A-}\fourboundaryvertices{A-}
+    \node[font=\small] at (0,-1.78) {$0123$};
+\end{scope}
+
+% Ordinary expansion, boundary order 0132; crossing c1 x c3.
+\begin{scope}[shift={(3.35,2.35)}]
+    \fourdisk
+    \coordinate (B-x0) at (-1,1); \coordinate (B-x1) at (1,1);
+    \coordinate (B-x3) at (1,-1); \coordinate (B-x2) at (-1,-1);
+    \coordinate (B-v0) at (-.25,.5); \coordinate (B-v1) at (.25,.5);
+    \coordinate (B-v2) at (-.25,-.5); \coordinate (B-v3) at (.25,-.5);
+    \coordinate (B-q) at (0,0);
+    \fourattachments{B-}
+    \draw[cycle edge] (B-v0)--(B-v1);
+    \draw[cycle edge] (B-v2)--(B-v3);
+    \draw[cycle edge] (B-v1)--(B-q)--(B-v2);
+    \draw[crossing edge] (B-v3)--(B-q)--(B-v0);
+    \fourcyclevertices{B-}\fourboundaryvertices{B-}
+    \node[font=\small] at (0,-1.78) {$0132$};
+\end{scope}
+
+% Ordinary expansion, boundary order 0231; crossing c1 x c3.
+\begin{scope}[shift={(6.70,2.35)}]
+    \fourdisk
+    \coordinate (C-x0) at (-1,1); \coordinate (C-x2) at (1,1);
+    \coordinate (C-x3) at (1,-1); \coordinate (C-x1) at (-1,-1);
+    \coordinate (C-v0) at (-.5,.25); \coordinate (C-v1) at (-.5,-.25);
+    \coordinate (C-v2) at (.5,.25); \coordinate (C-v3) at (.5,-.25);
+    \coordinate (C-q) at (0,0);
+    \fourattachments{C-}
+    \draw[cycle edge] (C-v0)--(C-v1);
+    \draw[cycle edge] (C-v2)--(C-v3);
+    \draw[cycle edge] (C-v1)--(C-q)--(C-v2);
+    \draw[crossing edge] (C-v3)--(C-q)--(C-v0);
+    \fourcyclevertices{C-}\fourboundaryvertices{C-}
+    \node[font=\small] at (0,-1.78) {$0231$};
+\end{scope}
+
+% Ordinary expansion, boundary order 0321.
+\begin{scope}[shift={(10.05,2.35)}]
+    \fourdisk
+    \coordinate (D-x0) at (-1,1); \coordinate (D-x3) at (1,1);
+    \coordinate (D-x2) at (1,-1); \coordinate (D-x1) at (-1,-1);
+    \coordinate (D-v0) at (-.333,.333); \coordinate (D-v1) at (-.333,-.333);
+    \coordinate (D-v2) at (.333,-.333); \coordinate (D-v3) at (.333,.333);
+    \fourattachments{D-}
+    \draw[cycle edge] (D-v0)--(D-v1)--(D-v2)--(D-v3)--cycle;
+    \fourcyclevertices{D-}\fourboundaryvertices{D-}
+    \node[font=\small] at (0,-1.78) {$0321$};
+\end{scope}
+
+% Star-preserving expansion, boundary order 0132; crossing c3 x s1.
+\begin{scope}[shift={(3.35,-1.75)}]
+    \fourdisk
+    \coordinate (E-x0) at (-1,1); \coordinate (E-x1) at (1,1);
+    \coordinate (E-x3) at (1,-1); \coordinate (E-x2) at (-1,-1);
+    \coordinate (E-v0) at (-.292,.477); \coordinate (E-v1) at (-.108,.123);
+    \coordinate (E-v2) at (-.262,-.415); \coordinate (E-v3) at (.323,-.369);
+    \coordinate (E-q) at (.231,.308);
+    \draw[attachment] (E-v0)--(E-x0);
+    \draw[attachment] (E-v1)--(E-q)--(E-x1);
+    \draw[attachment] (E-v2)--(E-x2);
+    \draw[attachment] (E-v3)--(E-x3);
+    \draw[cycle edge] (E-v0)--(E-v1)--(E-v2)--(E-v3);
+    \draw[crossing edge] (E-v3)--(E-q)--(E-v0);
+    \fourcyclevertices{E-}\fourboundaryvertices{E-}
+    \node[font=\small] at (0,-1.78) {$0132$};
+\end{scope}
+
+% Star-preserving expansion, boundary order 0231; crossing c3 x s1.
+\begin{scope}[shift={(6.70,-1.75)}]
+    \fourdisk
+    \coordinate (F-x0) at (-1,1); \coordinate (F-x2) at (1,1);
+    \coordinate (F-x3) at (1,-1); \coordinate (F-x1) at (-1,-1);
+    \coordinate (F-v0) at (-.477,.292); \coordinate (F-v1) at (-.123,.108);
+    \coordinate (F-v2) at (.415,.262); \coordinate (F-v3) at (.369,-.323);
+    \coordinate (F-q) at (-.308,-.231);
+    \draw[attachment] (F-v0)--(F-x0);
+    \draw[attachment] (F-v1)--(F-q)--(F-x1);
+    \draw[attachment] (F-v2)--(F-x2);
+    \draw[attachment] (F-v3)--(F-x3);
+    \draw[cycle edge] (F-v0)--(F-v1)--(F-v2)--(F-v3);
+    \draw[crossing edge] (F-v3)--(F-q)--(F-v0);
+    \fourcyclevertices{F-}\fourboundaryvertices{F-}
+    \node[font=\small] at (0,-1.78) {$0231$};
+\end{scope}
+
+\node[font=\small,anchor=east] at (1.45,-1.75) {part~(ii):};
+\end{tikzpicture}

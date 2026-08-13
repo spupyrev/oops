@@ -1,0 +1,108 @@
+\begin{tikzpicture}[
+    x=1.10cm,
+    y=1.10cm,
+    patch vertex/.style={circle,draw,line width=0.4pt,fill=white,
+        inner sep=0.35pt,font=\tiny},
+    outer vertex/.style={circle,draw,line width=0.4pt,fill=white,
+        inner sep=0.25pt,font=\tiny},
+    boundary vertex/.style={circle,fill=black,inner sep=1.15pt},
+    patch edge/.style={draw=black,line width=0.75pt},
+    attachment/.style={draw=black!55,line width=0.55pt},
+    crossing edge/.style={draw=black,line width=0.75pt,
+        preaction={draw=white,line width=1.65pt}},
+    disk/.style={draw=black!35,dashed,line width=0.45pt}
+]
+\newcommand{\overlapdisk}{\draw[disk] (0,0) circle[radius=1.32];}
+\newcommand{\overlapvertices}[1]{%
+    \foreach \i in {0,1,2,3,4}{\node[patch vertex] at (#1v\i) {\i};}%
+    \node[outer vertex] at (#1u0) {$x_0$};
+    \node[outer vertex] at (#1u3) {$x_3$};}
+\newcommand{\overlapboundary}[1]{%
+    \foreach \i in {0,1,2,3,4}{\node[boundary vertex] at (#1b\i) {};}}
+\newcommand{\overlapattachments}[1]{%
+    \draw[attachment] (#1v1)--(#1b0); \draw[attachment] (#1v2)--(#1b1);
+    \draw[attachment] (#1v4)--(#1b2); \draw[attachment] (#1u3)--(#1b3);
+    \draw[attachment] (#1u0)--(#1b4);}
+
+% Boundary order 01234: crossing c4 x d3.
+\begin{scope}[shift={(0,1.75)}]
+    \overlapdisk
+    \coordinate (A-b0) at (0,1); \coordinate (A-b1) at (.951,.309);
+    \coordinate (A-b2) at (.588,-.809); \coordinate (A-b3) at (-.588,-.809);
+    \coordinate (A-b4) at (-.951,.309);
+    \coordinate (A-v0) at (-.117,.098); \coordinate (A-v1) at (.105,.437);
+    \coordinate (A-v2) at (.433,.213); \coordinate (A-v3) at (.243,-.107);
+    \coordinate (A-v4) at (.282,-.363); \coordinate (A-u0) at (-.472,.030);
+    \coordinate (A-u3) at (-.348,-.317); \coordinate (A-q) at (.015,-.172);
+    \overlapattachments{A-}
+    \draw[patch edge] (A-v0)--(A-v1)--(A-v2)--(A-v3)--(A-v4);
+    \draw[patch edge] (A-v0)--(A-u0)--(A-u3);
+    \draw[patch edge] (A-v3)--(A-q)--(A-u3);
+    \draw[crossing edge] (A-v4)--(A-q)--(A-v0);
+    \overlapvertices{A-}\overlapboundary{A-}
+    \node[font=\small] at (0,-1.62) {$01234$};
+\end{scope}
+
+% Boundary order 01243: crossings c2 x c4 and d0 x d3.
+\begin{scope}[shift={(3.65,1.75)}]
+    \overlapdisk
+    \coordinate (B-b0) at (0,1); \coordinate (B-b1) at (.951,.309);
+    \coordinate (B-b2) at (.588,-.809); \coordinate (B-b4) at (-.588,-.809);
+    \coordinate (B-b3) at (-.951,.309);
+    \coordinate (B-v0) at (.079,.103); \coordinate (B-v1) at (.179,.447);
+    \coordinate (B-v2) at (.459,.240); \coordinate (B-v3) at (.126,-.158);
+    \coordinate (B-v4) at (.320,-.335); \coordinate (B-u0) at (-.433,-.316);
+    \coordinate (B-u3) at (-.524,-.036); \coordinate (B-q0) at (.246,-.038);
+    \coordinate (B-q1) at (-.188,-.102);
+    \overlapattachments{B-}
+    \draw[patch edge] (B-v0)--(B-v1)--(B-v2);
+    \draw[patch edge] (B-v3)--(B-v4);
+    \draw[patch edge] (B-u0)--(B-u3);
+    \draw[patch edge] (B-v2)--(B-q0)--(B-v3);
+    \draw[crossing edge] (B-v4)--(B-q0)--(B-v0);
+    \draw[patch edge] (B-v0)--(B-q1)--(B-u0);
+    \draw[crossing edge] (B-v3)--(B-q1)--(B-u3);
+    \overlapvertices{B-}\overlapboundary{B-}
+    \node[font=\small] at (0,-1.62) {$01243$};
+\end{scope}
+
+% Boundary order 01342: crossing c3 x d0.
+\begin{scope}[shift={(0,-1.75)}]
+    \overlapdisk
+    \coordinate (C-b0) at (0,1); \coordinate (C-b1) at (.951,.309);
+    \coordinate (C-b3) at (.588,-.809); \coordinate (C-b4) at (-.588,-.809);
+    \coordinate (C-b2) at (-.951,.309);
+    \coordinate (C-v0) at (-.177,.198); \coordinate (C-v1) at (.069,.478);
+    \coordinate (C-v2) at (.383,.235); \coordinate (C-v3) at (.130,-.081);
+    \coordinate (C-v4) at (-.432,.156); \coordinate (C-u0) at (-.194,-.429);
+    \coordinate (C-u3) at (.175,-.440); \coordinate (C-q) at (-.168,-.039);
+    \overlapattachments{C-}
+    \draw[patch edge] (C-v0)--(C-v1)--(C-v2)--(C-v3);
+    \draw[patch edge] (C-v4)--(C-v0);
+    \draw[patch edge] (C-v3)--(C-u3)--(C-u0);
+    \draw[patch edge] (C-v3)--(C-q)--(C-v4);
+    \draw[crossing edge] (C-v0)--(C-q)--(C-u0);
+    \overlapvertices{C-}\overlapboundary{C-}
+    \node[font=\small] at (0,-1.62) {$01342$};
+\end{scope}
+
+% Boundary order 01432: crossing c2 x d0.
+\begin{scope}[shift={(3.65,-1.75)}]
+    \overlapdisk
+    \coordinate (D-b0) at (0,1); \coordinate (D-b1) at (.951,.309);
+    \coordinate (D-b4) at (.588,-.809); \coordinate (D-b3) at (-.588,-.809);
+    \coordinate (D-b2) at (-.951,.309);
+    \coordinate (D-v0) at (-.082,.199); \coordinate (D-v1) at (.096,.486);
+    \coordinate (D-v2) at (.370,.258); \coordinate (D-v3) at (-.184,-.113);
+    \coordinate (D-v4) at (-.406,.132); \coordinate (D-u0) at (.148,-.426);
+    \coordinate (D-u3) at (-.208,-.449); \coordinate (D-q) at (.063,-.020);
+    \overlapattachments{D-}
+    \draw[patch edge] (D-v0)--(D-v1)--(D-v2);
+    \draw[patch edge] (D-v3)--(D-v4)--(D-v0);
+    \draw[patch edge] (D-v3)--(D-u3)--(D-u0);
+    \draw[patch edge] (D-v2)--(D-q)--(D-v3);
+    \draw[crossing edge] (D-v0)--(D-q)--(D-u0);
+    \overlapvertices{D-}\overlapboundary{D-}
+    \node[font=\small] at (0,-1.62) {$01432$};
+\end{scope}
+\end{tikzpicture}

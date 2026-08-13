@@ -1,0 +1,89 @@
+\begin{tikzpicture}[
+    x=0.82cm,
+    y=0.82cm,
+    patch vertex/.style={circle,draw,line width=0.4pt,fill=white,
+        inner sep=0.35pt,font=\tiny},
+    boundary vertex/.style={circle,fill=black,inner sep=1.15pt},
+    cycle edge/.style={draw=black,line width=0.75pt},
+    attachment/.style={draw=black!55,line width=0.55pt},
+    crossing edge/.style={draw=black,line width=0.75pt,
+        preaction={draw=white,line width=1.65pt}},
+    disk/.style={draw=black!35,dashed,line width=0.45pt}
+]
+\newcommand{\fivedisk}{\draw[disk] (0,0) circle[radius=1.32];}
+\newcommand{\fivevertices}[1]{%
+    \foreach \i in {0,1,2,3,4}{\node[patch vertex] at (#1v\i) {\i};}}
+\newcommand{\fiveboundaryvertices}[1]{%
+    \foreach \i in {0,1,2,3,4}{\node[boundary vertex] at (#1x\i) {};}}
+\newcommand{\fiveattachments}[1]{%
+    \foreach \i in {0,1,2,3,4}{\draw[attachment] (#1v\i)--(#1x\i);}}
+
+% Boundary order 01234: crossing-free.
+\begin{scope}[shift={(0,0)}]
+    \fivedisk
+    \coordinate (A-x0) at (0,1); \coordinate (A-x1) at (.951,.309);
+    \coordinate (A-x2) at (.588,-.809); \coordinate (A-x3) at (-.588,-.809);
+    \coordinate (A-x4) at (-.951,.309);
+    \coordinate (A-v0) at (0,.420); \coordinate (A-v1) at (.399,.130);
+    \coordinate (A-v2) at (.247,-.340); \coordinate (A-v3) at (-.247,-.340);
+    \coordinate (A-v4) at (-.399,.130);
+    \fiveattachments{A-}
+    \draw[cycle edge] (A-v0)--(A-v1)--(A-v2)--(A-v3)--(A-v4)--cycle;
+    \fivevertices{A-}\fiveboundaryvertices{A-}
+    \node[font=\small] at (0,-1.62) {$01234$};
+\end{scope}
+
+% Boundary order 01243: crossing c2 x c4.
+\begin{scope}[shift={(3.25,0)}]
+    \fivedisk
+    \coordinate (B-x0) at (0,1); \coordinate (B-x1) at (.951,.309);
+    \coordinate (B-x2) at (.588,-.809); \coordinate (B-x4) at (-.588,-.809);
+    \coordinate (B-x3) at (-.951,.309);
+    \coordinate (B-v0) at (.115,.371); \coordinate (B-v1) at (.459,.149);
+    \coordinate (B-v2) at (.311,-.232); \coordinate (B-v3) at (-.487,-.004);
+    \coordinate (B-v4) at (-.397,-.283); \coordinate (B-q) at (-.115,-.037);
+    \fiveattachments{B-}
+    \draw[cycle edge] (B-v0)--(B-v1)--(B-v2);
+    \draw[cycle edge] (B-v3)--(B-v4);
+    \draw[cycle edge] (B-v2)--(B-q)--(B-v3);
+    \draw[crossing edge] (B-v4)--(B-q)--(B-v0);
+    \fivevertices{B-}\fiveboundaryvertices{B-}
+    \node[font=\small] at (0,-1.62) {$01243$};
+\end{scope}
+
+% Boundary order 01342: crossing c4 x s2.
+\begin{scope}[shift={(6.50,0)}]
+    \fivedisk
+    \coordinate (C-x0) at (0,1); \coordinate (C-x1) at (.951,.309);
+    \coordinate (C-x3) at (.588,-.809); \coordinate (C-x4) at (-.588,-.809);
+    \coordinate (C-x2) at (-.951,.309);
+    \coordinate (C-v0) at (.025,.444); \coordinate (C-v1) at (.349,.243);
+    \coordinate (C-v2) at (.072,-.023); \coordinate (C-v3) at (.140,-.402);
+    \coordinate (C-v4) at (-.241,-.374); \coordinate (C-q) at (-.274,.089);
+    \draw[attachment] (C-v0)--(C-x0); \draw[attachment] (C-v1)--(C-x1);
+    \draw[attachment] (C-v2)--(C-q)--(C-x2);
+    \draw[attachment] (C-v3)--(C-x3); \draw[attachment] (C-v4)--(C-x4);
+    \draw[cycle edge] (C-v0)--(C-v1)--(C-v2)--(C-v3)--(C-v4);
+    \draw[crossing edge] (C-v4)--(C-q)--(C-v0);
+    \fivevertices{C-}\fiveboundaryvertices{C-}
+    \node[font=\small] at (0,-1.62) {$01342$};
+\end{scope}
+
+% Boundary order 01432: crossing c1 x c4.
+\begin{scope}[shift={(9.75,0)}]
+    \fivedisk
+    \coordinate (D-x0) at (0,1); \coordinate (D-x1) at (.951,.309);
+    \coordinate (D-x4) at (.588,-.809); \coordinate (D-x3) at (-.588,-.809);
+    \coordinate (D-x2) at (-.951,.309);
+    \coordinate (D-v0) at (.154,.462); \coordinate (D-v1) at (.392,.290);
+    \coordinate (D-v2) at (-.388,.005); \coordinate (D-v3) at (-.284,-.390);
+    \coordinate (D-v4) at (.125,-.367); \coordinate (D-q) at (.071,.098);
+    \fiveattachments{D-}
+    \draw[cycle edge] (D-v0)--(D-v1);
+    \draw[cycle edge] (D-v2)--(D-v3)--(D-v4);
+    \draw[cycle edge] (D-v1)--(D-q)--(D-v2);
+    \draw[crossing edge] (D-v4)--(D-q)--(D-v0);
+    \fivevertices{D-}\fiveboundaryvertices{D-}
+    \node[font=\small] at (0,-1.62) {$01432$};
+\end{scope}
+\end{tikzpicture}
