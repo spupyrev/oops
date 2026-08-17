@@ -407,20 +407,39 @@ edge of $F$ is uncrossed.  In particular, $0$-flexibility is equivalent to
 
 \end{proof}
 
+The next two lemmas handle graphs containing a 4-cycle.  Replacing the
+4-cycle by two adjacent vertices reduces the order by two.  Reversing this
+operation in a 1-planar drawing requires the new edge, and sometimes one
+attachment, to be uncrossed.  \Cref{lem:4-cycle-expansion} provides the
+required local expansions.  Using these expansions,
+\cref{lem:order24-reduction} reduces $2$-flexibility through order 24 to
+$3$-flexibility through order 22 and the girth-at-least-five case at
+order 24.
+
 \begin{lemma}\label{lem:4-cycle-expansion}
     Let $G$ be a triangle-free cubic graph containing the cycle
     $C=(v_0,v_1,v_2,v_3)$, and let $x_i$ be the neighbor of $v_i$ outside
-    $C$.  Form $H$ by deleting $C$, adding adjacent vertices $a,b$, joining
-    $a$ to $x_0,x_1$, and joining $b$ to $x_2,x_3$.  Write
+    $C$.  Form graph $H$ from $G$ as shown in \cref{fig:4-cycle-reduction}: delete $C$, add
+    adjacent vertices $a,b$, join $a$ to $x_0,x_1$, and join $b$ to
+    $x_2,x_3$.  Write
     $c_i=v_iv_{i+1}$ and $s_i=v_ix_i$, with indices modulo four.
     \begin{enumerate}[(i)]
-        \item If $H$ has a 1-planar drawing in which $ab$ is uncrossed, then
+        \item If $H$ has a 1-planar drawing in which edge $ab$ is uncrossed, then
         $G$ is 1-planar.
-        \item If $H$ has a 1-planar drawing in which $ab$ and the image of
-        $s_1$ are uncrossed, then $G$ has a 1-planar drawing in which
+        \item If $H$ has a 1-planar drawing in which edge $ab$ and edge $ax_1$
+        are uncrossed, then $G$ has a 1-planar drawing in which
         $c_0,c_1,c_2$ are uncrossed.
     \end{enumerate}
 \end{lemma}
+
+\begin{figure}[!ht]
+    \centering
+    \input{pics/four_cycle_reduction}
+    \caption{The construction of $H$ from $G$ in
+    \cref{lem:4-cycle-expansion}.  The dashed curves indicate the parts of
+    the graphs outside the displayed subgraphs.}
+    \label{fig:4-cycle-reduction}
+\end{figure}
 
 \begin{proof}
     Triangle-freeness implies $x_0\ne x_1$ and $x_2\ne x_3$, so $H$ is a
@@ -478,7 +497,7 @@ gives the corresponding second expansion.
 
     The remaining case is $F=\{c_i,c_{i+1}\}$.  Rotate the labels so that
     these are $c_0,c_1$, use the displayed split, and prescribe only $ab$ and
-    the image of $s_1$.  By part (ii) of \cref{lem:4-cycle-expansion}, the
+    $ax_1$.  By part (ii) of \cref{lem:4-cycle-expansion}, the
     resulting $3$-flexible order-22 drawing expands while keeping both
     prescribed edges uncrossed.
 \end{proof}
@@ -807,9 +826,9 @@ planar graph, the empty crossing pattern suffices.
     $397{,}803{,}338$ were assigned a degree-six, degree-seven, or
     marked-reduction record.  After
     canonical labeling, the latter records gave $3{,}788{,}793$ distinct
-    constrained instances.  The computation settled $3{,}784{,}587$ of
-    them and retained $4{,}206$ at the time limit.  These retained records
-    represented $1{,}508{,}639$ original graphs, each of which was verified
+    constrained instances.  The computation settled $3{,}784{,}344$ of
+    them and retained $4{,}449$ at the time limit.  These retained records
+    represented $1{,}522{,}464$ original graphs, each of which was verified
     directly as 1-planar.  Thus every graph in the enumeration is covered
     either by one of the expansion arguments above or by a directly checked
     drawing.
@@ -823,7 +842,8 @@ planar graph, the empty crossing pattern suffices.
 \begin{proof}[Proof (computational)]
     This family contains $4{,}624{,}501$ isomorphism classes.  For every graph
     $G$ in the enumeration, the computation found a crossing pattern $M$ such
-    that $G_M$ is planar.  Hence every graph in the family is 1-planar.
+    that $G_M$ is planar.  Hence every graph in the family is 1-planar.  The
+    complete computation took 68 hours 46 minutes on the 48-core machine.
 \end{proof}
 
 The running times for the five computations are summarized in
@@ -835,15 +855,15 @@ retained 784 hard cores.  Expanding these cores into $9{,}287$ concrete
 parents and verifying them directly took about 38 minutes.  The complete
 computation took 34 hours 28 minutes.
 
-For Claim~4, classifying the $652{,}157{,}758$ input graphs took about 12 hours
+For Claim~4, classifying the $652{,}157{,}758$ input graphs took 15 hours 36 minutes
 on the 48-core machine.  The computation found $254{,}354{,}420$ direct
 certificates, $350{,}383{,}009$ degree-six quotients, $45{,}970{,}275$
 degree-seven quotients, and $1{,}450{,}054$ marked reductions.  Canonical
 labeling reduced the latter three classes to $3{,}788{,}793$ distinct records.
 With a 60-second limit, the certificate computation found 17 planar records,
-verified $3{,}784{,}570$ further records, and retained $4{,}206$.  The retained
-records represented $1{,}508{,}639$ original graphs, all of which were verified
-directly as 1-planar.  The complete computation took 52.5 hours on the
+verified $3{,}784{,}327$ further records, and retained $4{,}449$.  The retained
+records represented $1{,}522{,}464$ original graphs, all of which were verified
+directly as 1-planar.  The complete computation took 69 hours 22 minutes on the
 48-core machine.
 
 \begin{table}[!ht]
@@ -858,8 +878,8 @@ directly as 1-planar.  The complete computation took 52.5 hours on the
         \cref{clm:flexible22} & $1{,}538{,}493$ & 17 hours 50 minutes \\
         \cref{clm:flexible24} & $1{,}620{,}470$ & 32 hours 20 minutes \\
         \cref{clm:flexible26} & $4{,}881{,}876+9{,}287^\ast$ & 34 hours 30 minutes \\
-        \cref{clm:girth5-28}  & $3{,}788{,}793+1{,}508{,}639^\ast$ & 52 hours 30 minutes \\
-        \cref{clm:girth6-28}  & $4{,}624{,}501$ & 72 hours \\
+        \cref{clm:girth5-28}  & $3{,}788{,}793+1{,}522{,}464^\ast$ & 69 hours 20 minutes \\
+        \cref{clm:girth6-28}  & $4{,}624{,}501$ & 68 hours 50 minutes \\
         \bottomrule
     \end{tabular*}
     \par\smallskip

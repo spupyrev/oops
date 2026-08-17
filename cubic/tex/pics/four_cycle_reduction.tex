@@ -1,0 +1,48 @@
+\begin{tikzpicture}[
+    x=0.90cm,
+    y=0.90cm,
+    vertex/.style={circle,draw,fill=white,inner sep=1.2pt,font=\scriptsize},
+    outside/.style={circle,draw,fill=white,inner sep=1.2pt,font=\scriptsize},
+    graph edge/.style={draw=black,line width=0.75pt},
+    continuation/.style={draw=black!45,dashed,line width=0.55pt},
+    transform/.style={->,line width=0.75pt}
+]
+% The 4-cycle in G.
+\node[vertex] (v0) at (-1,1) {$v_0$};
+\node[vertex] (v1) at (1,1) {$v_1$};
+\node[vertex] (v2) at (1,-1) {$v_2$};
+\node[vertex] (v3) at (-1,-1) {$v_3$};
+\node[outside] (x0) at (-2.15,1.65) {$x_0$};
+\node[outside] (x1) at (2.15,1.65) {$x_1$};
+\node[outside] (x2) at (2.15,-1.65) {$x_2$};
+\node[outside] (x3) at (-2.15,-1.65) {$x_3$};
+\draw[graph edge] (v0)--(v1)--(v2)--(v3)--(v0);
+\draw[graph edge] (v0)--(x0) node[midway,below,font=\scriptsize] {$s_0$};
+\draw[graph edge] (v1)--(x1) node[midway,below,font=\scriptsize] {$s_1$};
+\draw[graph edge] (v2)--(x2) node[midway,above,font=\scriptsize] {$s_2$};
+\draw[graph edge] (v3)--(x3) node[midway,above,font=\scriptsize] {$s_3$};
+\node[font=\scriptsize,above] at (0,1) {$c_0$};
+\node[font=\scriptsize,right] at (1,0) {$c_1$};
+\node[font=\scriptsize,below] at (0,-1) {$c_2$};
+\node[font=\scriptsize,left] at (-1,0) {$c_3$};
+\draw[continuation] (x0)--+(-.75,.35) (x1)--+(.75,.35)
+    (x2)--+(.75,-.35) (x3)--+(-.75,-.35);
+\node[font=\small] at (0,-2.35) {$G$};
+
+\draw[transform] (3.0,0)--(4.15,0);
+
+% The reduced graph H.
+\begin{scope}[shift={(7.15,0)}]
+    \node[vertex] (a) at (-.65,0) {$a$};
+    \node[vertex] (b) at (.65,0) {$b$};
+    \node[outside] (y0) at (-2.15,1.65) {$x_0$};
+    \node[outside] (y1) at (-2.15,-1.65) {$x_1$};
+    \node[outside] (y2) at (2.15,-1.65) {$x_2$};
+    \node[outside] (y3) at (2.15,1.65) {$x_3$};
+    \draw[graph edge] (a)--(b);
+    \draw[graph edge] (a)--(y0) (a)--(y1) (b)--(y2) (b)--(y3);
+    \draw[continuation] (y0)--+(-.75,.35) (y1)--+(-.75,-.35)
+        (y2)--+(.75,-.35) (y3)--+(.75,.35);
+    \node[font=\small] at (0,-2.35) {$H$};
+\end{scope}
+\end{tikzpicture}
