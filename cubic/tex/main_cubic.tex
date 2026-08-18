@@ -27,9 +27,12 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
-\newtheorem{claim}{Claim}
-\crefname{claim}{Claim}{Claims}
-\Crefname{claim}{Claim}{Claims}
+%\newtheorem{claim}{Claim}
+%\crefname{claim}{Claim}{Claims}
+%\Crefname{claim}{Claim}{Claims}
+\newtheorem{fact}{Fact}
+\crefname{fact}{Fact}{Facts}
+\Crefname{fact}{Fact}{Facts}
 \newtheorem{proposition}{Proposition}
 \newtheorem{observation}{Observation}
 \theoremstyle{definition}  % switches off use of italics in following env's
@@ -118,25 +121,48 @@ Most of the proofs in the paper are computational and verify 1-planarity
 via a recently developed Optimized-One-Planarity-Solver (\oops)~\cite{oops} that
 relies on encoding the problem using SAT.
 
+TODO: discuss an alternative solver
+
+TODO: discuss a specific graph (hypercube)
+
 \section{Two Cubic Graphs of Order 30 are Non-1-Planar}
 \label{sect:ub}
 
 This section will be filled out later.
 
-\section{All Cubic Graphs of Order at most 28 are 1-Planar}
+\section{All Subcubic Graphs of Order Less Than 30 are 1-Planar}
 \label{sect:lb}
 
-Our goal is to prove that every simple cubic graph with at most 28 vertices
-is 1-planar.  Testing all graphs directly is impractical: there are
-$2{,}094{,}480{,}864$ connected cubic graphs with $n=26$ and
+Our goal in this section is to show that every graph of maximum degree three
+and less than $30$ vertices is 1-planar. We first observe that the
+\df{smallest} (that is, having the minimum order) subcubic non-1-planar graph
+is cubic. This is formally proved in \cref{lem:flexibility-core}, which
+in addition proves biconnectivity of the smallest instance.
+Since simple cubic graphs have an even order, it suffices to show that all cubic
+graphs of order at most $28$ are 1-planar, which is the main result of
+the section.
+
+TODO: what about simplicity?
+
+\begin{theorem}
+    \label{thm:cubic28}
+    Every cubic graph with at most 28 vertices is 1-planar.
+\end{theorem}
+
+Proving the claim computationally, that is, directly testing 1-planarity of
+all graphs is impractical:
+there are $2{,}094{,}480{,}864$ connected cubic graphs with $n=26$ and
 $40{,}497{,}138{,}011$ with $n=28$.  Even at ten milliseconds per graph
 (which one can achieve with \oops for \emph{simplest} instances),
 the latter family alone would require more than twelve CPU-years.
+Harder and larger instances require substantially more time.
 \cref{table:cubic} and \cref{table:subcubic} list some families
 of cubic graphs whose 1-planarity was verified in \cite{oops}, along with
 the runtimes on a multi-core machine.
 For example, the total computation of all cubic graphs with up to $n=24$ vertices and all cubic bipartite graphs with up to $n=28$ vertices combined
 took $\approx$$1.5$ machine-months, averaging less than a second per instance.
+Therefore, computationally verifying the claim of \cref{thm:cubic28} is practically unrealistic.
+
 
 \begin{table}[!t]
     \small
@@ -192,135 +218,53 @@ TODO: merge two tables
     \end{tabular}
 \end{table}
 
-\subsection{Building Blocks}
-
-Our goal is to find the \emph{smallest subcubic non-1-planar} graphs.
-Throughout this section, a \df{smallest} graph in a class is a graph of
-minimum order in that class.
-
-\begin{comment}
-Our first goal is to show that a smallest subcubic non-1-planar graph is biconnected, cubic, and triangle-free.
-
-\begin{lemma}
-    \label{lm:bi}
-    A smallest subcubic non-1-planar graph is biconnected.
-\end{lemma}
-
-\begin{proof}
-    Suppose, for a contradiction, that $G$ is a smallest subcubic
-    non-1-planar graph and that $G$ is not biconnected.  If $G$ is
-    disconnected, then each of its components has smaller order than $G$ and
-    is therefore 1-planar.  Drawing these components in disjoint regions
-    produces a 1-planar drawing of $G$, a contradiction.
-    Hence $G$ is connected and has a cut vertex.  Every block of $G$ is a
-    subcubic graph of smaller order and is therefore 1-planar.  The drawings
-    of the blocks can be placed in disjoint wedges around their common cut
-    vertices, producing a 1-planar drawing of $G$.  This is again a
-    contradiction.
-\end{proof}
-
-\begin{lemma}
-    \label{lm:cubic}
-    A smallest subcubic non-1-planar graph is cubic.
-\end{lemma}
-
-\begin{proof}
-    Suppose, for a contradiction, that $G$ is a smallest subcubic
-    non-1-planar graph and that $G$ is not cubic. By \cref{lm:bi},
-    $G$ is biconnected and therefore has minimum degree at least two.  Since
-    $G$ is subcubic but not cubic, it has a vertex $v$ of degree two.  Let
-    $u$ and $w$ be the neighbors of $v$.  Consider three cases.
-    \begin{enumerate}[(a)]
-        \item If $uw\notin E$, remove $v$ and insert $uw$.  The result $H$ is
-        a smaller subcubic graph and hence is 1-planar.  In a drawing of $H$,
-        replace the curve for $uw$ by the path $(u,v,w)$.  At most one path
-        edge inherits the possible crossing of $uw$, so this produces a
-        1-planar drawing of $G$, a contradiction.
-
-        \item Suppose $uw\in E$ and $u,w$ have another common neighbor $x$.
-        If $V(G)=\{u,v,w,x\}$, then $G$ is planar (the diamond graph, $K_4-e$), contradicting the choice
-        of $G$.  Otherwise, the vertices $u,v,w$ have no neighbors outside
-        $\{u,v,w,x\}$, so $x$ is a cut vertex of $G$.  This contradicts the
-        preceding lemma.
-
-        \item Suppose $uw\in E$ and $u,w$ have no other common neighbor.
-        Contract the triangle $(u,v,w)$ to obtain a simple subcubic graph
-        $H$ of smaller order.  In a 1-planar drawing of $H$, expand the
-        contracted vertex inside a small disk into $(u,v,w)$.  This gives a
-        1-planar drawing of $G$, a contradiction.
-    \end{enumerate}
-\end{proof}
-
-A \df{planar two-terminal patch} is a planar graph $P$ with two designated
-vertices $a,b$ that lie on a common face in some planar embedding of $P$.
-To replace an edge $xy$ by $P$, delete $xy$, insert a disjoint copy of $P$,
-and add the edges $xa$ and $yb$.
-
-\begin{lemma}\label{lem:two-terminal-replacement}
-    Let $G$ be obtained from $H$ by replacing an edge $xy$ with a planar
-    two-terminal patch.  A 1-planar drawing of $H$ can be transformed
-    into a 1-planar drawing of $G$ in which every edge of
-    $E(H)\setminus\{xy\}$ retains its crossing status.  If $xy$ is uncrossed,
-    then the entire replacement is uncrossed.
-\end{lemma}
-
-\begin{proof}
-    Let $P$ be the inserted patch, with terminals $a$ and $b$.  Fix a
-    1-planar drawing of $H$ and remove the curve representing $xy$.  Place a
-    planar drawing of $P$ near $x$, using a common face of $a$ and $b$ as its
-    outer face.  Join $x$ to $a$ locally and route $yb$ along the removed
-    curve.  Thus $yb$ inherits the possible crossing of $xy$, while all other
-    edges of the replacement are uncrossed.
-\end{proof}
-
-\begin{lemma}
-    \label{lem:minimal-triangle-free}
-    A smallest subcubic non-1-planar graph is triangle-free.
-\end{lemma}
-
-\begin{proof}
-    Suppose, for a contradiction, that $G$ is a smallest subcubic
-    non-1-planar graph and that $G$ contains a triangle $T=(u,v,w)$.  By
-    \cref{lm:bi,lm:cubic}, $G$ is biconnected and cubic.  Hence each vertex
-    of $T$ has exactly one neighbor outside $T$; denote these neighbors by
-    $u',v',w'$, and consider three cases.
-
-    \begin{enumerate}[(a)]
-        \item Suppose $u',v',w'$ are pairwise distinct.  Contract $T$ to a
-        single vertex.  The resulting graph is simple, subcubic, and of
-        smaller order, so it is 1-planar.  Expanding the contracted vertex
-        inside a small disk gives a 1-planar drawing of $G$, a contradiction.
-
-        \item Suppose $u'=v'=w'$.  Then connectedness and cubicity imply that
-        $G=K_4$, contradicting the non-1-planarity of $G$.
-
-        \item Otherwise, after relabeling, $u'=v'=x$ and $w'=y\ne x$.  The
-        vertices $u,v,w,x$ induce a diamond.  Let $p$ be the third neighbor
-        of $x$.  If $p=y$, then the diamond is attached to the rest of $G$
-        only through $y$, so $y$ is a cut vertex, contradicting
-        biconnectivity.
-
-        Hence $p\ne y$.  Contract the diamond to a single vertex $z$.  The
-        resulting graph $H$ is simple, subcubic, and of smaller order, so it
-        is 1-planar.  In a 1-planar drawing of $H$, expand $z$ inside a small
-        disk into the diamond, attaching $zp$ at $x$ and $zy$ at $w$.  This
-        gives a 1-planar drawing of $G$, a contradiction.
-    \end{enumerate}
-\end{proof}
-
-\Cref{lm:bi,lm:cubic,lem:minimal-triangle-free} imply the following.
-
-\begin{corollary}\label{cor:minimal-subcubic}
-    A smallest subcubic non-1-planar graph is biconnected, cubic, and
-    triangle-free.
-\end{corollary}
-\end{comment}
-
-We next consider drawings in which prescribed edges must remain uncrossed.
-A graph $G$ is \df{$k$-flexible} if, for every set
+We instead suggest a hybrid approach in which we provide a several reduction
+rules that reduce the entire search space into a small set of tractable \emph{facts}
+about cubic graphs of small orders. Each such fact can be verified computationally
+on a desktop machine within just a few days, thus reducing the required
+computational runtime by a few orders of magnitude.
+The central concept of a 1-planar graph is $k$-flexibility. For an integer
+$k\ge0$, a graph $G$ is called \df{$k$-flexible} if, for every set
 $F\subseteq E(G)$ with $|F|\leq k$, it has a 1-planar drawing in which every
 edge of $F$ is uncrossed.  In particular, $0$-flexibility is equivalent to
-1-planarity.
+1-planarity. Before formally describing the reduction rules and establishing
+computational facts, let us provide a high-level overview of the proof of
+\cref{thm:cubic28}.
+
+For integers
+$k,n\geq 0$, let $\mathcal P_k(n)$ denote the statement that every
+subcubic graph of order at most $n$ is $k$-flexible.
+(TODO: make an environment?)
+Our goal is to prove $\mathcal P_0(28)$.  By \cref{lem:flexibility-core}, a smallest counterexample to the claim
+would be biconnected, cubic, and triangle-free.
+Let $G$ be such a graph of order 28, and consider its girth.
+If its girth is five (resp., at least six), then $G$ is 1-planar by
+\cref{clm:girth5-28} (resp., \cref{clm:girth6-28}). Hence, we may
+assume that $G$ contains a 4-cycle
+$C=(v_0,v_1,v_2,v_3)$. Delete $C$ and replace it by adjacent vertices
+$a,b$, where $a$ is joined to the external neighbors of $v_0,v_1$ and
+$b$ to those of $v_2,v_3$.  The resulting graph $H$ has order 26.
+By \cref{lem:4-cycle-expansion}, a 1-planar drawing of $H$ in which $ab$
+is uncrossed expands to a 1-planar drawing of $G$.  Such a drawing of
+$H$ exists if $\mathcal P_1(26)$ holds. Thus, we reduced
+$\mathcal P_0(28)$ to $\mathcal P_1(26)$.
+The statement $\mathcal P_1(26)$ is approached similarly.  For graphs
+of girth at least five, $1$-flexibility is established by
+\cref{clm:flexible26}, whereas a 4-cycle reduces the problem to
+$\mathcal P_2(24)$.  Finally,
+\cref{lem:order24-reduction,clm:flexible24} reduce $\mathcal P_2(24)$ to
+$\mathcal P_3(22)$, which in turn is established by \cref{clm:flexible22}.
+
+The next of the section is organized as follows. In \cref{sect:building} we
+provide the utilized reduction rules which serve as the basis of computational
+facts discussed in \cref{sect:facts}.
+
+
+\subsection{Building Blocks}
+\label{sect:building}
+
+Recall that a \df{smallest} graph in a class is a graph of
+minimum order in that class.
 
 \begin{lemma}
     \label{lem:flexibility-core}
@@ -658,17 +602,20 @@ biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 \end{table}
 
 \subsection{Verification}
+\label{sect:facts}
 
-The reductions above leave five computational claims.  All enumerations below
-are exhaustive and contain one representative of each isomorphism class.
+In this section we...
+
+The running times for the five computational facts are summarized in
+\cref{tab:cubic28-runtime}.
+
 
 We first describe the mathematical objects checked in these computations.  A
-\emph{crossing pattern} in a graph $G$ is a set $M$ of unordered pairs of
+\df{crossing pattern} in a graph $G$ is a set $M$ of unordered pairs of
 nonadjacent edges such that no edge occurs in more than one pair.  Let
 $\operatorname{supp}(M)$ be the set of edges occurring in the pairs of $M$,
 and let $G_M$ be obtained by replacing each pair $\{uv,xy\}\in M$ with a new
 vertex adjacent to $u,v,x,y$.
-
 If $G_M$ is planar, then $G$ is 1-planar.  Indeed, consider a planar embedding
 of $G_M$ and a small disk around each new vertex.  If the two portions of each
 original edge alternate around the new vertex, replace that vertex by a
@@ -676,13 +623,12 @@ crossing; otherwise join the two portions of each original edge without a
 crossing.  Since no edge belongs to two pairs of $M$, every edge is crossed at
 most once.  Moreover, every edge outside $\operatorname{supp}(M)$ is
 uncrossed.  The computational proofs below consist of finding such crossing
-patterns and testing the planarity of the corresponding graphs $G_M$.  For a
-planar graph, the empty crossing pattern suffices.
+patterns and testing the planarity of the corresponding graphs $G_M$.
 
-\begin{claim}\label{clm:flexible22}
-    Every biconnected, nonplanar, triangle-free cubic graph with
-    $n\leq 22$ is $3$-flexible.
-\end{claim}
+\begin{fact}\label{clm:flexible22}
+    Every biconnected, nonplanar cubic graph with $n\leq 22$ and girth $\geq 4$
+    is $3$-flexible.
+\end{fact}
 
 \begin{proof}[Proof (computational)]
     This family contains $1{,}538{,}493$ isomorphism classes.  For every
@@ -690,28 +636,28 @@ planar graph, the empty crossing pattern suffices.
     $F\subseteq E(G)$ with $|F|\leq 3$, the computation found a crossing
     pattern $M$ such that $G_M$ is planar and
     $F\cap\operatorname{supp}(M)=\varnothing$.  Hence $G$ has a 1-planar
-    drawing in which every edge of $F$ is uncrossed.  The complete computation
-    took 17 hours 49 minutes on the 48-core machine.
+    drawing in which every edge of $F$ is uncrossed.
 \end{proof}
 
-\begin{claim}\label{clm:flexible24}
+\begin{fact}\label{clm:flexible24}
     Every biconnected, nonplanar cubic graph with $n=24$ and girth $\geq 5$
     is $2$-flexible.
-\end{claim}
+\end{fact}
 
 \begin{proof}[Proof (computational)]
     This family contains $1{,}620{,}470$ isomorphism classes.  For every graph
     $G$ in the enumeration and every set $F\subseteq E(G)$ with $|F|\leq 2$,
     the computation found a crossing pattern $M$ such that $G_M$ is planar and
     $F\cap\operatorname{supp}(M)=\varnothing$.  Thus every edge of $F$ is
-    uncrossed in the resulting 1-planar drawing.  The complete computation
-    took 32 hours 21 minutes on the 48-core machine.
+    uncrossed in the resulting 1-planar drawing.
 \end{proof}
 
-\begin{claim}\label{clm:flexible26}
-    Every biconnected, nonplanar cubic graph with $n=26$ and girth
-    at least five is $1$-flexible.
-\end{claim}
+\begin{fact}\label{clm:flexible26}
+    Every biconnected, nonplanar cubic graph with $n=26$ and girth $\geq 5$
+    is $1$-flexible.
+\end{fact}
+
+TODO: need a picture
 
 \begin{proof}[Proof (computational)]
     The filtered input contains $31{,}478{,}465$ isomorphism classes.  Of
@@ -751,15 +697,13 @@ planar graph, the empty crossing pattern suffices.
     Together with the $181{,}227$ unchanged graphs of larger girth, the first
     pass processed $4{,}881{,}876$ records.  It completed $4{,}881{,}092$ of
     them and retained 784 cores.  The second pass expanded these cores into
-    $9{,}287$ order-26 parents and verified every parent as $1$-flexible.  No
-    record remained unresolved.  The complete computation took 34 hours 28
-    minutes on the 48-core machine.
+    $9{,}287$ order-26 parents and verified every parent as $1$-flexible.
 \end{proof}
 
-\begin{claim}\label{clm:girth5-28}
-    Every biconnected, nonplanar cubic graph with $n=28$ and girth $=5$ is
+\begin{fact}\label{clm:girth5-28}
+    Every biconnected, nonplanar cubic graph with $n=28$ and girth $5$ is
     1-planar.
-\end{claim}
+\end{fact}
 
 \begin{proof}[Proof (computational)]
     The exhaustive enumeration contains $652{,}157{,}758$ isomorphism
@@ -834,39 +778,23 @@ planar graph, the empty crossing pattern suffices.
     drawing.
 \end{proof}
 
-\begin{claim}\label{clm:girth6-28}
+\begin{fact}\label{clm:girth6-28}
     Every biconnected, nonplanar cubic graph with $n=28$ and girth $\geq 6$ is
     1-planar.
-\end{claim}
+\end{fact}
 
 \begin{proof}[Proof (computational)]
     This family contains $4{,}624{,}501$ isomorphism classes.  For every graph
     $G$ in the enumeration, the computation found a crossing pattern $M$ such
-    that $G_M$ is planar.  Hence every graph in the family is 1-planar.  The
-    complete computation took 68 hours 46 minutes on the 48-core machine.
+    that $G_M$ is planar.  Hence every graph in the family is 1-planar.
 \end{proof}
 
-The running times for the five computations are summarized in
-\cref{tab:cubic28-runtime}.  All five computations are complete.
 
-For Claim~3, preparation reduced the $31{,}478{,}465$ input graphs to
-$4{,}881{,}876$ records.  The first solver pass took 33 hours 46 minutes and
-retained 784 hard cores.  Expanding these cores into $9{,}287$ concrete
-parents and verifying them directly took about 38 minutes.  The complete
-computation took 34 hours 28 minutes.
+TODO: split claim3/4 by sub-passes
 
-For Claim~4, classifying the $652{,}157{,}758$ input graphs took 15 hours 36 minutes
-on the 48-core machine.  The computation found $254{,}354{,}420$ direct
-certificates, $350{,}383{,}009$ degree-six quotients, $45{,}970{,}275$
-degree-seven quotients, and $1{,}450{,}054$ marked reductions.  Canonical
-labeling reduced the latter three classes to $3{,}788{,}793$ distinct records.
-With a 60-second limit, the certificate computation found 17 planar records,
-verified $3{,}784{,}327$ further records, and retained $4{,}449$.  The retained
-records represented $1{,}522{,}464$ original graphs, all of which were verified
-directly as 1-planar.  The complete computation took 69 hours 22 minutes on the
-48-core machine.
+TODO: add graph class to the table
 
-\begin{table}[!ht]
+\begin{table}[!tb]
     \small
     \centering
     \caption{Measured wall-clock times on 48 cores.}
@@ -886,34 +814,12 @@ directly as 1-planar.  The complete computation took 69 hours 22 minutes on the
     {\footnotesize $^\ast$First-pass records plus directly verified fallback parents.\par}
 \end{table}
 
-\begin{theorem}\label{thm:cubic28}
-    Every simple subcubic graph with at most 28 vertices is 1-planar.
-\end{theorem}
+Now we are ready to complete the proof of the main result in the section.
 
-\begin{proof}
-    First, we provide a high-level overview of the proof.  For integers
-    $k,n\geq 0$, let $\mathcal P_k(n)$ denote the statement that every
-    subcubic graph of order at most $n$ is $k$-flexible.  Our goal is to prove
-    $\mathcal P_0(28)$.  By \cref{lem:flexibility-core}, a smallest
-    counterexample would be biconnected, cubic, and triangle-free.
-    Let $G$ be such a graph of order 28, and consider its girth.
-    If its girth is five (resp., at least six), then $G$ is 1-planar by
-    \cref{clm:girth5-28} (resp., \cref{clm:girth6-28}). Hence, we may
-    assume that $G$ contains a 4-cycle
-    $C=(v_0,v_1,v_2,v_3)$. Delete $C$ and replace it by adjacent vertices
-    $a,b$, where $a$ is joined to the external neighbors of $v_0,v_1$ and
-    $b$ to those of $v_2,v_3$.  The resulting graph $H$ has order 26.
-    By \cref{lem:4-cycle-expansion}, a 1-planar drawing of $H$ in which $ab$
-    is uncrossed expands to a 1-planar drawing of $G$.  Such a drawing of
-    $H$ exists if $\mathcal P_1(26)$ holds. Thus, we reduced
-    $\mathcal P_0(28)$ to $\mathcal P_1(26)$.
-
-    The statement $\mathcal P_1(26)$ is approached in the same way.  For graphs
-    of girth at least five, $1$-flexibility is established by
-    \cref{clm:flexible26}, whereas a 4-cycle reduces the problem to
-    $\mathcal P_2(24)$.  Finally,
-    \cref{lem:order24-reduction,clm:flexible24} reduce $\mathcal P_2(24)$ to
-    $\mathcal P_3(22)$. Next we prove each of the desired claims:
+\begin{proof}[Proof of~\cref{thm:cubic28}]
+    Recall that $\mathcal P_k(n)$ denote the statement that every
+    subcubic graph of order at most $n$ is $k$-flexible.
+    Next we prove each of the desired claims:
     $\mathcal P_3(22)$, $\mathcal P_2(24)$, $\mathcal P_1(26)$, and $\mathcal P_0(28)$.
 
     \begin{itemize}
@@ -966,9 +872,20 @@ directly as 1-planar.  The complete computation took 69 hours 22 minutes on the
         \cref{clm:girth6-28} applies.  Every case contradicts the choice of
         $G$.  Thus $\mathcal P_0(28)$ holds.
     \end{itemize}
+
+    TODO: conclude that the claim of the theorem holds
 \end{proof}
 
+\section{Discussion}
+Discuss:
 
+\begin{itemize}
+    \item are the two graphs the \emph{only} non-1-planar graphs among the $30$-vertex graphs? Strongly suspect so, since girth seems to be related
+    to ``hardness'' (based on the solver runtimes) and high-girth instances with
+    $n=30$ are all tested;
+
+    \item computational hardness of cubic 1-planarity is still open;
+\end{itemize}
 
 
 
