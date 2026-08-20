@@ -138,11 +138,9 @@ and less than $30$ vertices is 1-planar. We first observe that the
 \df{smallest} (that is, having the minimum order) subcubic non-1-planar graph
 is cubic. This is formally proved in \cref{lem:flexibility-core}, which
 in addition proves biconnectivity of the smallest instance.
-Since simple cubic graphs have an even order, it suffices to show that all cubic
+Since cubic graphs have an even order, it suffices to show that all cubic
 graphs of order at most $28$ are 1-planar, which is the main result of
 the section.
-
-TODO: what about simplicity?
 
 \begin{theorem}
     \label{thm:cubic28}
@@ -170,11 +168,14 @@ Therefore, computationally verifying the claim of \cref{thm:cubic28} is practica
     \caption{Computational results for cubic graphs.  The reported elapsed
     times were obtained by parallel computation.}
     \label{table:cubic}
+    \label{table:subcubic}
+    \setlength{\tabcolsep}{4.8pt}
     \begin{tabular}{|r|r|r|r||C{50pt}|}
         \toprule
         graph class & total count & total runtime & runtime per instance & all $1$-planar? \\
         \midrule
-        $n=22$                    & $7,\!319,\!447$ & 5h 20m & 85 ms & \yes \\
+        girth$\geq4$, $n=24$
+                                  & $23,\!780,\!814$ & -- & -- & \yes \\
         $n=24$                    & $117,\!940,\!535$ & 6d 9h 40m & $150$ ms & \yes \\
         \cmidrule{1-1}
         bipartite $n=26$             & $245,\!627$ & 25m & $200$ ms & \yes \\
@@ -187,33 +188,6 @@ Therefore, computationally verifying the claim of \cref{thm:cubic28} is practica
         $n=28$                    & $40,\!497,\!138,\!011$ & & & ? \\
         \cmidrule{1-1}
         bipartite $n=30$          & $23,\!466,\!857$ & & & ? \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-TODO: merge two tables
-
-\begin{table}[!t]
-    \small
-    \centering
-    \caption{Computational results for selected subcubic graph families.}
-    \label{table:subcubic}
-    \begin{tabular}{@{}r p{205pt} r C{55pt}@{}}
-        \toprule
-        graph size & graph family & total count & all $1$-planar? \\
-        \midrule
-        $n=18$ & connected cubic                         & $41,\!301$ & \yes \\
-        $n=18$ & biconnected, nonplanar, triangle-free cubic & $7,\!734$ & ? \\
-        \cmidrule{1-1}
-        $n=20$ & connected cubic                         & $510,\!489$ & \yes \\
-        $n=20$ & biconnected, nonplanar, triangle-free cubic & $97,\!141$ & ? \\
-        \cmidrule{1-1}
-        $n=22$ & connected cubic                         & $7,\!319,\!447$ & \yes \\
-        $n=22$ & connected, triangle-free cubic          & $1,\!435,\!720$ & ? \\
-        $n=22$ & biconnected, nonplanar, triangle-free cubic & $1,\!432,\!712$ & ? \\
-        \cmidrule{1-1}
-        $n=24$ & connected cubic                         & $117,\!940,\!535$ & \yes \\
-        $n=24$ & biconnected, nonplanar, triangle-free cubic & $23,\!751,\!969$ & ? \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -231,11 +205,14 @@ edge of $F$ is uncrossed.  In particular, $0$-flexibility is equivalent to
 computational facts, let us provide a high-level overview of the proof of
 \cref{thm:cubic28}.
 
-For integers
-$k,n\geq 0$, let $\mathcal P_k(n)$ denote the statement that every
-subcubic graph of order at most $n$ is $k$-flexible.
-(TODO: make an environment?)
-Our goal is to prove $\mathcal P_0(28)$.  By \cref{lem:flexibility-core}, a smallest counterexample to the claim
+For integers $k,n\geq 0$, let
+\[
+\mathcal P_k(n):
+\qquad
+\text{every subcubic graph of order at most $n$ is $k$-flexible}.
+\]
+Our goal is to prove $\mathcal P_0(28)$.
+By \cref{lem:flexibility-core}, a smallest counterexample to the claim
 would be biconnected, cubic, and triangle-free.
 Let $G$ be such a graph of order 28, and consider its girth.
 If its girth is five (resp., at least six), then $G$ is 1-planar by
@@ -454,11 +431,21 @@ biconnected, nonplanar cubic graphs of order 24 and girth at least five.
     Let $C=(v_0,\ldots,v_4)$ be a chordless 5-cycle in a cubic graph $G$,
     and let $x_i$ be the neighbor of $v_i$ outside $C$.  Suppose that the
     vertices $x_0,\ldots,x_4$ are distinct.  Write $c_i=v_iv_{i+1}$ and
-    $s_i=v_ix_i$, with indices modulo five.  Form $H$ by deleting $C$,
-    introducing a path $abc$, and adding the edges
+    $s_i=v_ix_i$, with indices modulo five.  Form $H$ as shown in
+    \cref{fig:5-cycle-reduction} by deleting $C$, introducing a path $abc$,
+    and adding the edges
     $ax_0,ax_1,bx_2,cx_3,cx_4$.  If $H$ has a 1-planar drawing in which the
     three edges incident with $b$ are uncrossed, then $G$ is 1-planar.
 \end{lemma}
+
+\begin{figure}[!ht]
+    \centering
+    \input{pics/five_cycle_reduction}
+    \caption{The 5-cycle-to-path reduction from $G$ to $H$.  The dashed
+    curves indicate the parts of the graphs outside the displayed
+    subgraphs.}
+    \label{fig:5-cycle-reduction}
+\end{figure}
 
 \begin{proof}
     Take a regular neighborhood of the uncrossed path $abc$.  Up to
@@ -604,10 +591,44 @@ biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 \subsection{Verification}
 \label{sect:facts}
 
-In this section we...
+The proof strategy outlined above reduces \cref{thm:cubic28} to five
+computational facts about finite classes of biconnected, nonplanar cubic
+graphs.  The first, second, and fifth facts test the relevant graphs directly.
+The third and fourth facts first apply the 5-cycle reductions from
+\cref{sect:building}, and directly test the instances not certified by the
+reduced graphs.  The numbers of tested instances and the corresponding
+running times are summarized in \cref{tab:cubic28-runtime}.
 
-The running times for the five computational facts are summarized in
-\cref{tab:cubic28-runtime}.
+\begin{table}[!tb]
+    \small
+    \centering
+    \caption{Computational tests used in the proof. Running times are rounded
+        wall-clock measurements on 48 cores.}
+    \label{tab:cubic28-runtime}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrr@{}}
+        \toprule
+        result & graph class & test & instances & running time \\
+        \midrule
+        \cref{clm:flexible22} & girth $\geq 4$, $n\leq 22$ & 3-flexible
+        & $1{,}538{,}493$ & 18 h \\
+        \cref{clm:flexible24} & girth $\geq 5$, $n=24$ & 2-flexible
+        & $1{,}620{,}470$ & 32 h \\
+        \cref{clm:flexible26} & girth $\geq 5$, $n=26$ & 1-flexible, cores
+        & $4{,}881{,}876$ & 34 h \\
+        & & 1-flexible, fallback
+        & $9{,}287$ & $<1$ h \\
+        \cref{clm:girth5-28} & girth $=5$, $n=28$ & classification
+        & $652{,}157{,}758$ & 16 h \\
+        & & 1-planarity, reduced records
+        & $3{,}788{,}793$ & 18 h \\
+        & & 1-planarity, fallback
+        & $1{,}522{,}464$ & 35 h \\
+        \cref{clm:girth6-28} & girth $\geq 6$, $n=28$ & 1-planarity
+        & $4{,}624{,}501$ & 69 h \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
 
 
 We first describe the mathematical objects checked in these computations.  A
@@ -657,47 +678,58 @@ patterns and testing the planarity of the corresponding graphs $G_M$.
     is $1$-flexible.
 \end{fact}
 
-TODO: need a picture
-
 \begin{proof}[Proof (computational)]
-    The filtered input contains $31{,}478{,}465$ isomorphism classes.  Of
-    these, $31{,}297{,}238$ have girth five and $181{,}227$ have larger girth.
-    First consider the graphs of girth five.  For each such graph $G$, the
-    computation contracted every 5-cycle, canonically labeled the resulting
-    order-22 graph, and retained the lexicographically least code.  Equal
-    retained graphs were verified only once.  Write $J$ for one retained
-    graph and $s_0,\ldots,s_4$ for the five edges incident with its
-    degree-five vertex.  This produced $4{,}700{,}649$ distinct cores.
+    There are $31{,}478{,}465$ pairwise nonisomorphic biconnected, nonplanar
+    cubic graphs of order 26 and girth at least five.  Of these,
+    $31{,}297{,}238$ have girth five and $181{,}227$ have larger girth.
 
-    For every core completed by the first pass, the computation found a
-    crossing pattern with all five $s_i$ uncrossed.  In addition, for every
-    edge $e\in E(J)$ it found a crossing pattern in which $e$ and at least
-    three suitable attachments are uncrossed: all five attachments are
-    eligible when $e$ is not one of them, and the other four are eligible
-    when $e$ is an attachment.  Each resulting planarization was checked.
-    These conditions do not depend on the cyclic order at the contracted
-    vertex.  An edge on the contracted 5-cycle is preserved using part (i)
-    of \cref{lem:5-cycle-star-expansion}; every other edge is preserved using
-    part (ii).
+    First consider a graph $G$ of girth five.  For every 5-cycle $C$ of $G$,
+    contract $C$ to a vertex $z$, obtaining an order-22 graph $J_C$.  The
+    girth assumption ensures that the five edges incident with $z$ have
+    distinct other endpoints.  We give each $J_C$ a standardized name so that
+    two such graphs receive the same name exactly when they are identical up
+    to renaming their vertices.  Assign $G$ to the lexicographically least name
+    obtained from its 5-cycles, and identify equal names assigned to
+    different graphs.  For every retained name, choose one representative
+    graph $J$ and call it a \df{core}.  This procedure produces
+    $4{,}700{,}649$ cores.
 
-    A 120-second limit retains the cores not completed by this first pass.
-    For each retained core, the second pass expands its degree-five vertex in
-    all \(4!/2=12\) cyclic orders.  It keeps the biconnected, nonplanar
-    order-26 expansions of girth at least five and verifies their
-    \(1\)-flexibility directly.  Every original parent represented by the
-    retained core is one of these expansions.  Hence the two passes together
-    cover every girth-five graph.
+    Let $z$ be the degree-five vertex of a core $J$, and let
+    $S=\{s_0,\ldots,s_4\}$ be the set of edges incident with $z$.  A
+    \df{parent} of $J$ is a cubic graph obtained by replacing $z$ with a
+    5-cycle and attaching the edges in $S$ bijectively to its vertices.
+    Every graph assigned to $J$ is a parent of $J$.
 
-    The remaining order-26 graphs have girth at least six.  For every such
-    graph $G$ and every edge $e\in E(G)$, the computation directly found a
-    crossing pattern whose planarization is planar and whose support avoids
-    $e$.  Any such graph retained by the first pass is retried
-    directly in the second pass.
+    The computation searches for the following certificates for each core
+    $J$:
+    \begin{enumerate}[(a)]
+        \item a crossing pattern $M_0$ such that $J_{M_0}$ is planar and
+        $S\cap\operatorname{supp}(M_0)=\varnothing$;
+        \item for every edge $e\in E(J)$, a crossing pattern $M_e$ such that
+        $J_{M_e}$ is planar, $e\notin\operatorname{supp}(M_e)$, and at least
+        three suitable attachments are outside
+        $\operatorname{supp}(M_e)$.  All five attachments are suitable when
+        $e\notin S$, whereas only the other four are suitable when $e\in S$.
+    \end{enumerate}
+    If these certificates are found, every parent of $J$ is $1$-flexible.
+    Indeed, an edge on the restored 5-cycle is kept uncrossed by (a) and
+    part~(i) of \cref{lem:5-cycle-star-expansion}.  Every other edge
+    corresponds to an edge $e$ of $J$ and is kept uncrossed by (b) and
+    part~(ii) of the same lemma.
 
-    Together with the $181{,}227$ unchanged graphs of larger girth, the first
-    pass processed $4{,}881{,}876$ records.  It completed $4{,}881{,}092$ of
-    them and retained 784 cores.  The second pass expanded these cores into
-    $9{,}287$ order-26 parents and verified every parent as $1$-flexible.
+    Each core is handled in one of two ways.  Either the computation finds
+    all certificates above, or it constructs the parents corresponding to
+    all $(5-1)!/2=12$ cyclic orders of the five attachments and directly
+    verifies every resulting biconnected, nonplanar graph of order 26 and
+    girth at least five as $1$-flexible.  Since every graph assigned to the
+    core occurs among these parents, both alternatives provide complete
+    coverage.
+
+    Finally, for each of the $181{,}227$ graphs of girth at least six and
+    every edge $e$ of that graph, the computation finds a crossing pattern
+    whose planarization is planar and whose support avoids $e$.  These graphs
+    are therefore also $1$-flexible.  Hence every graph in the input family
+    is $1$-flexible.
 \end{proof}
 
 \begin{fact}\label{clm:girth5-28}
@@ -706,77 +738,97 @@ TODO: need a picture
 \end{fact}
 
 \begin{proof}[Proof (computational)]
-    The exhaustive enumeration contains $652{,}157{,}758$ isomorphism
-    classes.  For every graph $G$ in this family, the computation enumerates
-    the 5-cycle-to-path reductions $(H,b)$ defined in
-    \cref{lem:5-cycle-path-expansion}.  Girth five makes every first
-    reduction simple.  Write the replacement path as $a b c$.
+    There are $652{,}157{,}758$ pairwise nonisomorphic biconnected,
+    nonplanar cubic graphs of order 28 and girth five.  Fix such a graph $G$.
+    For every 5-cycle of $G$, we consider all reductions from
+    \cref{lem:5-cycle-path-expansion}.  Write $H$ for a resulting order-26
+    graph and $abc$ for its replacement path, with middle vertex $b$.  The
+    edges incident with $a$, $b$, or $c$ but not belonging to $abc$ are the
+    \df{attachments} of the path.  Since $G$ has girth five, every such
+    reduction is simple.
 
-    If the replacement path lies on a second 5-cycle, the computation
-    performs the second path reduction with $b$ assigned to its middle
-    attachment.  When the resulting order-24 graph $K$ is biconnected and
-    has girth at least five, it is either planar or covered by
-    \cref{clm:flexible24}.  Thus its two path edges can be kept uncrossed, and
-    \cref{lem:overlapping-5-cycle-expansion} proves that $G$ is 1-planar.
+    We first look for a second 5-cycle of $H$ that contains the entire path
+    $abc$.  Replace this cycle by a path $pqr$, assigning the attachment at
+    $b$ to the middle vertex $q$, and let $K$ be the resulting order-24
+    graph.  Suppose that $K$ is biconnected and has girth at least five.  If
+    $K$ is planar, it has a drawing in which $pq$ and $qr$ are uncrossed; if
+    it is nonplanar, such a drawing follows from \cref{clm:flexible24}.
+    In either case, \cref{lem:overlapping-5-cycle-expansion} restores $G$ and
+    proves that it is 1-planar.
 
-    Otherwise the computation finds one of two overlapping cycles.  With
-    $L,M$ denoting attachments at $a,b$, respectively, their cyclic words are
+    Two further reductions use a cycle $D$ of length $d\in\{5,6\}$ in $H$
+    of the form
     \[
-        b\,a\,L\,O\,M
-        \qquad\hbox{or}\qquad
-        b\,a\,L\,O\,O\,M .
+        D=(b,a,\ell,u_1,\ldots,u_{d-4},m),
     \]
-    Contract the complete union of the original 5-cycle and this overlap to
-    one vertex.  The resulting quotient has order 21 and one vertex of
-    degree six in the first case, or order 20 and one vertex of degree seven
-    in the second case; every other vertex has degree three.  Equal
-    canonical quotients are checked only once.
+    where $a\ell$ is an attachment at $a$ and $bm$ is the attachment at
+    $b$.  Contract the vertices $V(D)\cup\{c\}$ to a single vertex $z$.  If
+    this produces a simple connected graph, we call it a \df{quotient}.
+    When $d=5$, the quotient has order 21, the vertex $z$ has degree six,
+    and every other vertex has degree three.  When $d=6$, the quotient has
+    order 20, the vertex $z$ has degree seven, and every other vertex has
+    degree three.  The two contractions are shown in
+    \cref{fig:fact4-overlap-quotients}.  Restoring the contracted vertices
+    recovers $H$, and subsequently reversing the first 5-cycle reduction
+    recovers $G$.  We refer to this combined replacement of $z$ as the
+    \df{patch} of the quotient.
 
-    A finite exhaustive check gives the following exact expansion rule.
-    Every one of the 60 boundary orders
-    of the degree-six patch expands.  For the degree-seven patch, 355 of the
-    360 boundary orders expand; the five exceptions are
-    \[
-      0245136,\quad0246135,\quad0264153,\quad
-      0315426,\quad0316425.
-    \]
-    The check surrounds the patch by an uncrossed wheel in the prescribed
-    order and verifies the resulting crossing pattern and planarization.
+    Consider a drawing of a quotient in which all edges incident with $z$
+    are uncrossed.  A sufficiently small disk around $z$ meets these edges
+    in a cyclic order, called their \df{boundary order}.  For six labeled
+    edges there are $(6-1)!/2=60$ boundary orders up to rotation and
+    reflection, and for seven labeled edges there are
+    $(7-1)!/2=360$.  We tested every order by finding a crossing pattern for
+    the corresponding patch and checking that its planarization fits inside
+    the disk with that boundary order.  All 60 orders of the degree-six
+    patch pass this test.  For the degree-seven patch, 355 of the 360 orders
+    pass; call these orders \df{admissible}.
 
-    A degree-six quotient is certified by a drawing in which all six hub
-    edges are uncrossed.  A degree-seven quotient is certified if, for every
-    bijection between the seven patch attachments and the seven hub edges,
-    there is such a drawing whose rotation avoids the five exceptional
-    orders.  The rotation is obtained from the checked planarization and is
-    therefore part of the certificate.  Replacing the hub by the appropriate
-    local drawing then restores $G$.
+    It follows that a degree-six quotient certifies all graphs assigned to
+    it whenever it has a 1-planar drawing in which the six edges incident
+    with $z$ are uncrossed.  For a degree-seven quotient, the correspondence
+    between its seven edges at $z$ and the seven attachments of the patch
+    may differ among the assigned graphs.  For every such correspondence,
+    we find a 1-planar drawing of the quotient in which all seven edges at
+    $z$ are uncrossed and their boundary order is admissible.  Inserting the
+    appropriate patch then gives a 1-planar drawing of the assigned graph.
 
-    If no direct or hub certificate is found, the computation retains the
-    lexicographically least canonically labeled reduction $(H,b)$ and seeks a
-    drawing of $H$ in which the three edges incident with $b$ are uncrossed.
-    Such a drawing restores $G$ by
-    \cref{lem:5-cycle-path-expansion}.  Isomorphic hub and marked reductions
-    are checked only once.
+    If none of the preceding reductions is selected, we retain one pair
+    $(H,b)$ obtained by a 5-cycle-to-path reduction.  We call two such pairs
+    \df{isomorphic} if there is a graph isomorphism between their first
+    components that maps one marked vertex $b$ to the other.  A 1-planar
+    drawing of $H$ in which the three edges incident with $b$ are uncrossed
+    restores $G$ by \cref{lem:5-cycle-path-expansion}.
 
-    Some of these constrained checks are substantially harder than ordinary
-    1-planarity.  A fixed time limit was therefore used only to divide the
-    exhaustive computation: for each unfinished reduction, every original
-    graph assigned to that reduction was tested directly for 1-planarity.
-    No conclusion was drawn from reaching the time limit.
+    We assign every graph $G$ to the first applicable construction above,
+    preferring a degree-six quotient when both types of quotient exist.
+    The double 5-cycle reduction applies to $254{,}354{,}420$ graphs,
+    degree-six quotients are selected for $350{,}383{,}009$ graphs,
+    degree-seven quotients for $45{,}970{,}275$ graphs, and marked pairs
+    $(H,b)$ for the remaining $1{,}450{,}054$ graphs.  These four numbers sum
+    to $652{,}157{,}758$.  Isomorphic quotients and isomorphic marked pairs
+    are identified; one representative of each resulting class is called a
+    \df{reduced record}.  The latter three constructions produce
+    $3{,}788{,}793$ reduced records.
 
-    The classification assigned one record to each of the
-    $652{,}157{,}758$ input graphs.  Of these, $254{,}354{,}420$ were covered
-    by the first expansion argument using \cref{clm:flexible24}; the remaining
-    $397{,}803{,}338$ were assigned a degree-six, degree-seven, or
-    marked-reduction record.  After
-    canonical labeling, the latter records gave $3{,}788{,}793$ distinct
-    constrained instances.  The computation settled $3{,}784{,}344$ of
-    them and retained $4{,}449$ at the time limit.  These retained records
-    represented $1{,}522{,}464$ original graphs, each of which was verified
-    directly as 1-planar.  Thus every graph in the enumeration is covered
-    either by one of the expansion arguments above or by a directly checked
-    drawing.
+    For every reduced record, we either find the corresponding certificate
+    described above or directly verify every original graph assigned to the
+    record.  A direct verification finds a crossing pattern $M$ such that
+    $G_M$ is planar.  Thus every graph is covered by the double reduction, a
+    certified reduced record, or a direct verification, and is therefore
+    1-planar.
 \end{proof}
+
+\begin{figure}[!ht]
+    \centering
+    \input{pics/fact4_overlap_quotients}
+    \caption{The overlap quotients used in the proof of
+    \cref{clm:girth5-28}.  Each dashed region is contracted to $z$; the
+    edges $t_i$ join the region to the rest of the graph.  In a drawing of
+    the quotient, the cyclic order of these edges around $z$ is its boundary
+    order.}
+    \label{fig:fact4-overlap-quotients}
+\end{figure}
 
 \begin{fact}\label{clm:girth6-28}
     Every biconnected, nonplanar cubic graph with $n=28$ and girth $\geq 6$ is
@@ -790,34 +842,10 @@ TODO: need a picture
 \end{proof}
 
 
-TODO: split claim3/4 by sub-passes
-
-TODO: add graph class to the table
-
-\begin{table}[!tb]
-    \small
-    \centering
-    \caption{Measured wall-clock times on 48 cores.}
-    \label{tab:cubic28-runtime}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrr@{}}
-        \toprule
-        computation & instances & running time \\
-        \midrule
-        \cref{clm:flexible22} & $1{,}538{,}493$ & 17 hours 50 minutes \\
-        \cref{clm:flexible24} & $1{,}620{,}470$ & 32 hours 20 minutes \\
-        \cref{clm:flexible26} & $4{,}881{,}876+9{,}287^\ast$ & 34 hours 30 minutes \\
-        \cref{clm:girth5-28}  & $3{,}788{,}793+1{,}522{,}464^\ast$ & 69 hours 20 minutes \\
-        \cref{clm:girth6-28}  & $4{,}624{,}501$ & 68 hours 50 minutes \\
-        \bottomrule
-    \end{tabular*}
-    \par\smallskip
-    {\footnotesize $^\ast$First-pass records plus directly verified fallback parents.\par}
-\end{table}
-
 Now we are ready to complete the proof of the main result in the section.
 
 \begin{proof}[Proof of~\cref{thm:cubic28}]
-    Recall that $\mathcal P_k(n)$ denote the statement that every
+    Recall that $\mathcal P_k(n)$ denotes the statement that every
     subcubic graph of order at most $n$ is $k$-flexible.
     Next we prove each of the desired claims:
     $\mathcal P_3(22)$, $\mathcal P_2(24)$, $\mathcal P_1(26)$, and $\mathcal P_0(28)$.
