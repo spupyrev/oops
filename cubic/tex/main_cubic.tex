@@ -104,7 +104,7 @@ has a drawing without crossings.  The \emph{girth} of a graph containing a
 cycle is the length of its shortest cycle.
 
 \newtheorem*{problem1b}{Problem 1}
-\begin{problem1b}[\cite{11011110_cubic,mathse_cubic,oops}]
+\begin{problem1b}[\cite{11011110_cubic,mathse_cubic,oopsGD}]
     What is the smallest cubic non-1-planar graph?
 \end{problem1b}
 
@@ -118,17 +118,31 @@ order $n=30$ that are non-1-planar. In \cref{sect:lb} we verify that
 all cubic graphs of order $n \le 28$ are 1-planar. Note that cubic graphs
 necessarily have even number of vertices.
 Most of the proofs in the paper are computational and verify 1-planarity
-via a recently developed Optimized-One-Planarity-Solver (\oops)~\cite{oops} that
+via a recently developed Optimized-One-Planarity-Solver (\oops)~\cite{oops,oopsGD} that
 relies on encoding the problem using SAT.
 
-TODO: discuss an alternative solver
+TODO: discuss an alternative solver~\cite{MFPR26}
 
-TODO: discuss a specific graph (hypercube)
+Explicit cubic non-1-planar graphs could be constructed
+from large cube-connected cycles.  For $d\geq3$, replace every vertex of the
+$d$-dimensional hypercube $Q_d$ by a cycle of length $d$, whose vertices
+correspond to the $d$ coordinates.  For every edge of $Q_d$ in coordinate
+$i$, join the corresponding vertices of the two replacement cycles.  The
+resulting graph $\mathrm{CCC}_d$ is cubic and has $n=d2^d$ vertices and
+$m=3d2^{d-1}$ edges.  Taking $d=8$ gives $\mathrm{CCC}_8$ with $n=2048$
+vertices and $m=3072$ edges.
+S{\'y}kora and Vr{\v t}o~\cite{SV93} prove that the crossing number of
+$\mathrm{CCC}_d$ is at least
+$4^d/20-3(d+1)2^{d-2}$, which for $d=8$ equals
+$4^8/20-3(8+1)2^6=1548.8$.
+However, a 1-planar
+drawing of a graph with $3072$ edges has at most $3072/2=1536$
+crossings. Therefore $\mathrm{CCC}_8$ is non-1-planar.
 
 \section{Preliminaries}
 \label{sect:oops}
 
-The computational results in this paper use \oops~\cite{oops}, an exact
+The computational results in this paper use \oops~\cite{oops,oopsGD}, an exact
 SAT-based solver for 1-planarity.  Given a graph $G$, the solver constructs a
 Boolean formula that is satisfiable if and only if $G$ is 1-planar.  A
 satisfying assignment yields a drawing, while an unsatisfiable formula
