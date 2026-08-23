@@ -125,6 +125,39 @@ TODO: discuss an alternative solver
 
 TODO: discuss a specific graph (hypercube)
 
+\section{Preliminaries}
+\label{sect:oops}
+
+The computational results in this paper use \oops~\cite{oops}, an exact
+SAT-based solver for 1-planarity.  Given a graph $G$, the solver constructs a
+Boolean formula that is satisfiable if and only if $G$ is 1-planar.  A
+satisfying assignment yields a drawing, while an unsatisfiable formula
+certifies that no such drawing exists.  We briefly recall the stack-based
+encoding used in our computations.
+
+Let $G'$ be obtained from $G$ by subdividing every edge $e$ once, and denote
+its division vertex by $d_e$.  A crossing between two independent edges
+$e,f\in E(G)$ is represented by \emph{merging} $d_e$ and $d_f$.  Boolean
+variables select these merges, and clauses ensure that every division vertex
+is merged with at most one other division vertex; hence every edge of $G$ is
+crossed at most once.  The graph resulting from the selected merges, denoted
+$G'_p$, is the prospective planarization of a 1-planar drawing, with an
+additional degree-two division vertex on each uncrossed edge.
+
+It remains to enforce planarity of $G'_p$.  The graph $G'_p$ is bipartite,
+with original and division vertices forming its two parts.  Every planar
+bipartite graph admits a two-page stack layout in which all vertices lie on a
+common spine and the page of an edge is determined by the relative order of
+its endpoints.  The encoding therefore introduces variables
+$\sigma(u,v)$ for the order of vertices along the spine; two merged division
+vertices occupy the same position.  Standard clauses enforce comparability
+and transitivity of this order and link coincident positions to the selected
+merges.  Finally, for every pair of independent edges of $G'$, clauses forbid
+their endpoints from alternating along the spine when the edges lie on the
+same page.  Thus the selected merges and the stack layout define a planar
+$G'_p$, and smoothing its unmerged division vertices and replacing every
+merged pair by a crossing recovers a 1-planar drawing of $G$.
+
 \section{Two Cubic Graphs of Order 30 are Non-1-Planar}
 \label{sect:ub}
 
@@ -175,7 +208,7 @@ Therefore, computationally verifying the claim of \cref{thm:cubic28} is practica
         graph class & total count & total runtime & runtime per instance & all $1$-planar? \\
         \midrule
         girth$\geq4$, $n=24$
-                                  & $23,\!780,\!814$ & -- & -- & \yes \\
+                                  & $23,\!780,\!814$ & 10h 20m & $75$ ms & \yes \\
         $n=24$                    & $117,\!940,\!535$ & 6d 9h 40m & $150$ ms & \yes \\
         \cmidrule{1-1}
         bipartite $n=26$             & $245,\!627$ & 25m & $200$ ms & \yes \\

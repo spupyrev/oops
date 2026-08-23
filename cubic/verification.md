@@ -1,4 +1,4 @@
-# Reproducing the five computational claims
+# Reproducing the five computational facts
 
 This script verifies that every cubic graph with $n\le 28$ is 1-planar.
 It uses 48 parallel jobs; change `JOBS` below for a different machine.
@@ -114,7 +114,7 @@ sum_counter() {
 python3 cubic/test_hub_expansions.py
 ```
 
-## Verify Claim 1
+## Verify Fact 1
 
 Generate every biconnected, nonplanar, triangle-free cubic graph with
 $n\le 22$:
@@ -142,7 +142,7 @@ test "$(sum_counter '#3-flexible' verification/claim1/logs/*.log)" -eq 1538493
 test "$(sum_counter '#unknown' verification/claim1/logs/*.log)" -eq 0
 ```
 
-## Verify Claim 2
+## Verify Fact 2
 
 Generate the biconnected, nonplanar cubic graphs with $n=24$ and girth at
 least 5, then verify 2-flexibility:
@@ -166,11 +166,11 @@ test "$(sum_counter '#2-flexible' verification/claim2/logs/*.log)" -eq 1620470
 test "$(sum_counter '#unknown' verification/claim2/logs/*.log)" -eq 0
 ```
 
-## Verify Claim 3
+## Verify Fact 3
 
 ### Prepare data
 
-Generate and deduplicate the Claim 3 records.
+Generate and deduplicate the Fact 3 records.
 
 ```bash
 generate_minibaum_parts 26 5 verification/claim3-biconnected-nonplanar
@@ -188,7 +188,7 @@ cat verification/claim3-prepared/*.g6 |
 test "$(wc -l < verification/claim3.g6)" -eq 4881876
 ```
 
-### Verify Claim 3a
+### Verify Fact 3a
 
 ```bash
 mkdir verification/claim3
@@ -212,7 +212,7 @@ test "$((claim3a_planar + claim3a_1planar + claim3a_unknown))" -eq 4881876
 test "$claim3a_unknown" -eq "$(wc -l < verification/claim3/claim3b-input.g6)"
 ```
 
-### Verify Claim 3b
+### Verify Fact 3b
 
 ```bash
 mkdir verification/claim3/claim3b-logs
@@ -235,11 +235,11 @@ test "$(sum_counter '#1-flexible' verification/claim3/claim3b-logs/*.log)" \
 test "$(sum_counter '#unknown' verification/claim3/claim3b-logs/*.log)" -eq 0
 ```
 
-## Verify Claim 4
+## Verify Fact 4
 
 ### Prepare data
 
-Generate and classify the Claim 4 graphs.  Each output line is `D` or a
+Generate and classify the Fact 4 graphs.  Each output line is `D` or a
 `B`, `C`, or `R` record followed by its code.
 
 ```bash
@@ -322,7 +322,7 @@ test "$(sum_counter '#non-1-planar' verification/claim4/parent-logs/*.log)" -eq 
 test "$(sum_counter '#unknown' verification/claim4/parent-logs/*.log)" -eq 0
 ```
 
-## Verify Claim 5
+## Verify Fact 5
 
 Generate every biconnected, nonplanar cubic graph with $n=28$ and girth at
 least 6, then verify it directly:
