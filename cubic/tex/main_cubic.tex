@@ -175,7 +175,11 @@ merged pair by a crossing recovers a 1-planar drawing of $G$.
 \section{Two Cubic Graphs of Order 30 are Non-1-Planar}
 \label{sect:ub}
 
-This section will be filled out later.
+TODOs:
+- explain UP optimization based on sep-cycles (the idea comes from \cite{MFPR26}
+but adapted to SAT solving; read the source code)
+
+- symmetry breaking (read case\_split\_method.md and the implementation)
 
 \section{All Subcubic Graphs of Order Less Than 30 are 1-Planar}
 \label{sect:lb}
@@ -276,7 +280,7 @@ The statement $\mathcal P_1(26)$ is approached similarly.  For graphs
 of girth at least five, $1$-flexibility is established by
 \cref{clm:flexible26}, whereas a 4-cycle reduces the problem to
 $\mathcal P_2(24)$.  Finally,
-\cref{lem:order24-reduction,clm:flexible24} reduce $\mathcal P_2(24)$ to
+\cref{lem:flexibility-reduction,clm:flexible24} reduce $\mathcal P_2(24)$ to
 $\mathcal P_3(22)$, which in turn is established by \cref{clm:flexible22}.
 
 The next of the section is organized as follows. In \cref{sect:building} we
@@ -380,23 +384,30 @@ The next two lemmas handle graphs containing a 4-cycle.  Replacing the
 operation in a 1-planar drawing requires the new edge, and sometimes one
 attachment, to be uncrossed.  \Cref{lem:4-cycle-expansion} provides the
 required local expansions.  Using these expansions,
-\cref{lem:order24-reduction} reduces $2$-flexibility through order 24 to
+\cref{lem:flexibility-reduction} reduces $2$-flexibility through order 24 to
 $3$-flexibility through order 22 and the girth-at-least-five case at
 order 24.
 
+
+We use the following \df{path reduction}. Let
+\(C=(v_0,\ldots,v_{\ell-1})\) be a chordless cycle of length
+\(\ell\in\{4,5\}\) in a cubic graph, let \(x_i\) be the neighbor of \(v_i\)
+outside \(C\), and write \(c_i=v_iv_{i+1}\) and \(s_i=v_ix_i\), with
+indices modulo \(\ell\). For \(\ell=4\), delete \(C\), add an edge \(ab\),
+and add the edges \(ax_0,ax_1,bx_2,bx_3\). For \(\ell=5\), delete \(C\),
+add a path \(abc\), and add the edges
+\(ax_0,ax_1,bx_2,cx_3,cx_4\). Cyclically relabeling \(C\) gives two
+different reductions when \(\ell=4\) and five when \(\ell=5\).
+
 \begin{lemma}\label{lem:4-cycle-expansion}
-    Let $G$ be a triangle-free cubic graph containing the cycle
-    $C=(v_0,v_1,v_2,v_3)$, and let $x_i$ be the neighbor of $v_i$ outside
-    $C$.  Form graph $H$ from $G$ as shown in \cref{fig:4-cycle-reduction}: delete $C$, add
-    adjacent vertices $a,b$, join $a$ to $x_0,x_1$, and join $b$ to
-    $x_2,x_3$.  Write
-    $c_i=v_iv_{i+1}$ and $s_i=v_ix_i$, with indices modulo four.
+    Let \(H\) be a path reduction of a 4-cycle \(C\) in a triangle-free cubic
+    graph \(G\).
     \begin{enumerate}[(i)]
-        \item If $H$ has a 1-planar drawing in which edge $ab$ is uncrossed, then
-        $G$ is 1-planar.
-        \item If $H$ has a 1-planar drawing in which edge $ab$ and edge $ax_1$
-        are uncrossed, then $G$ has a 1-planar drawing in which
-        $c_0,c_1,c_2$ are uncrossed.
+        \item If \(H\) has a 1-planar drawing in which \(ab\) is uncrossed,
+        then \(G\) has one in which \(c_0\) and \(c_2\) are uncrossed.
+
+        \item If \(H\) has a 1-planar drawing in which \(ab\) and \(ax_1\) are
+        uncrossed, then \(G\) has one in which \(c_0,c_1,c_2\) are uncrossed.
     \end{enumerate}
 \end{lemma}
 
@@ -439,35 +450,37 @@ order 24.
 The analogous construction pairing $x_1,x_2$ at $a$ and $x_3,x_0$ at $b$
 gives the corresponding second expansion.
 
-\begin{lemma}\label{lem:order24-reduction}
-    Suppose every subcubic graph of order at most 22 is $3$-flexible and
-    every biconnected, nonplanar cubic graph of order 24 and girth at least
-    five is $2$-flexible.  Then every cubic graph of order at most 24 is
-    $2$-flexible.
+\begin{lemma}\label{lem:flexibility-reduction}
+    Let $n\geq4$ be even and let $k\in\{0,1,2\}$. Suppose that
+    $\mathcal P_{k+1}(n-2)$ holds and that every biconnected, nonplanar
+    cubic graph of order $n$ and girth at least five is $k$-flexible. Then
+    $\mathcal P_k(n)$ holds.
 \end{lemma}
 
 \begin{proof}
-    By \cref{lem:flexibility-core}, it is enough to consider a biconnected
-    triangle-free cubic graph $G$ of order 24 and a prescribed set $F$ of at
-    most two edges, since a smaller counterexample is covered by the first
-    hypothesis.  We may assume that $G$ is nonplanar.  If $G$ has no 4-cycle,
-    the second hypothesis applies.  Otherwise choose a 4-cycle $C$.
+    Suppose that $\mathcal P_k(n)$ is false, and let $G$ be a smallest
+    subcubic graph of order at most $n$ that is not $k$-flexible. By
+    \cref{lem:flexibility-core}, $G$ is biconnected, cubic, and
+    triangle-free. Since $\mathcal P_{k+1}(n-2)$ implies
+    $\mathcal P_k(n-2)$, and cubic graphs have even order, $G$ has order
+    $n$. It is also nonplanar.
 
-    First suppose that $F$ is not a pair of adjacent edges of $C$.  Choose
-    one of the two 4-cycle reductions so that every prescribed cycle
-    edge is created inside an endpoint disk: one split handles the opposite
-    pair $c_0,c_2$, and the other handles $c_1,c_3$.  In the resulting
-    order-22 graph prescribe the new middle edge and the images of all edges
-    of $F$ outside $C$.  This is a set of at most three edges.  A drawing
-    supplied by $3$-flexibility expands by \cref{lem:4-cycle-expansion};
-    prescribed outside edges are unchanged, and prescribed cycle edges are
-    drawn uncrossed inside the endpoint disks.
+    Fix a set $F\subseteq E(G)$ of at most $k$ edges that cannot all be kept
+    uncrossed. If $G$ has no 4-cycle, then it has girth at least five and the
+    second hypothesis applies. Otherwise, choose a 4-cycle $C$.
 
-    The remaining case is $F=\{c_i,c_{i+1}\}$.  Rotate the labels so that
-    these are $c_0,c_1$, use the displayed split, and prescribe only $ab$ and
-    $ax_1$.  By part (ii) of \cref{lem:4-cycle-expansion}, the
-    resulting $3$-flexible order-22 drawing expands while keeping both
-    prescribed edges uncrossed.
+    First suppose that $F$ is not a pair of adjacent edges of $C$. Choose
+    one of the two path reductions so that every edge of $F\cap E(C)$ is
+    among $c_0,c_2$. In the reduced graph prescribe $ab$ and the images of
+    the edges in $F\setminus E(C)$. This is a set of at most $k+1$ edges, so
+    $\mathcal P_{k+1}(n-2)$ supplies the required drawing. Part (i) of
+    \cref{lem:4-cycle-expansion} expands it to a drawing of $G$ in which
+    every edge of $F$ is uncrossed.
+
+    It remains to consider the case in which $F$ consists of two adjacent
+    edges of $C$. Relabel them as $c_0,c_1$, take the corresponding path
+    reduction, and prescribe $ab$ and $ax_1$. Part (ii) of
+    \cref{lem:4-cycle-expansion} again gives the required drawing of $G$.
 \end{proof}
 
 Consequently, it suffices to verify $3$-flexibility for biconnected,
@@ -475,14 +488,10 @@ triangle-free cubic graphs of order at most 22 and $2$-flexibility for
 biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 
 \begin{lemma}\label{lem:5-cycle-path-expansion}
-    Let $C=(v_0,\ldots,v_4)$ be a chordless 5-cycle in a cubic graph $G$,
-    and let $x_i$ be the neighbor of $v_i$ outside $C$.  Suppose that the
-    vertices $x_0,\ldots,x_4$ are distinct.  Write $c_i=v_iv_{i+1}$ and
-    $s_i=v_ix_i$, with indices modulo five.  Form $H$ as shown in
-    \cref{fig:5-cycle-reduction} by deleting $C$, introducing a path $abc$,
-    and adding the edges
-    $ax_0,ax_1,bx_2,cx_3,cx_4$.  If $H$ has a 1-planar drawing in which the
-    three edges incident with $b$ are uncrossed, then $G$ is 1-planar.
+    Let $H$ be a path reduction of a 5-cycle $C$ in a cubic graph $G$, and
+    suppose that $x_0,\ldots,x_4$ are distinct. If $H$ has a 1-planar
+    drawing in which the three edges incident with $b$ are uncrossed, then
+    $G$ is 1-planar.
 \end{lemma}
 
 \begin{figure}[!ht]
@@ -514,16 +523,12 @@ biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 
 \begin{lemma}
     \label{lem:overlapping-5-cycle-expansion}
-    Let $C=(v_0,\ldots,v_4)$ be a 5-cycle in a cubic graph $G$ of girth five,
-    and let $x_i$ be the neighbor of $v_i$ outside $C$.  Suppose that the
-    vertices $x_0,\ldots,x_4$ are distinct.  Form $H$ by deleting $C$,
-    introducing a path $abc$, and adding the edges
-    $ax_0,ax_1,bx_2,cx_3,cx_4$.  Suppose that $abc$ lies on another 5-cycle
-    $D$ of $H$.  Replace $D$ by a three-vertex path, assigning the attachment
-    at $b$ to its middle vertex, and call the resulting order-24 graph $K$.
-    Suppose that this reduction is simple and connected.  If $K$ has a
-    1-planar drawing in which the two edges of the new path are uncrossed,
-    then $G$ is 1-planar.
+    Let $H$ be a path reduction of a 5-cycle $C$ in a cubic graph $G$ of
+    girth five, and let $abc$ be the new path. Suppose that $abc$ lies on a
+    5-cycle $D$ of $H$. Let $K$ be the path reduction of $D$ in which the
+    attachment at $b$ is assigned to the middle vertex. If $K$ is simple and
+    connected and has a 1-planar drawing in which the two edges of the new
+    path are uncrossed, then $G$ is 1-planar.
 \end{lemma}
 
 \begin{proof}
@@ -904,48 +909,18 @@ Now we are ready to complete the proof of the main result in the section.
         $\mathcal P_3(22)$.
 
         \item \emph{$\mathcal P_2(24)$.}
-        By \cref{lem:order24-reduction}, applied using $\mathcal P_3(22)$ and
-        \cref{clm:flexible24}, every cubic graph of order at most 24 is
-        $2$-flexible.  By \cref{lem:flexibility-core}, this implies
-        $\mathcal P_2(24)$.
+        By \cref{lem:flexibility-reduction}, applied using $\mathcal P_3(22)$ and
+        \cref{clm:flexible24}, $\mathcal P_2(24)$ holds.
 
         \item \emph{$\mathcal P_1(26)$.}
-        Suppose that $\mathcal P_1(26)$ is false, and let $G$ be a smallest
-        subcubic graph of order at most 26 that is not $1$-flexible.  By
-        \cref{lem:flexibility-core}, the graph $G$ is biconnected, cubic, and
-        triangle-free.  It is also nonplanar.  Since $2$-flexibility implies
-        $1$-flexibility, $\mathcal P_2(24)$ gives $|V(G)|>24$.  As a cubic
-        graph has even order, $G$ has order 26.
-
-        Fix an edge $e\in E(G)$.  If $G$ contains a 4-cycle, choose one of the
-        two constructions in \cref{lem:4-cycle-expansion} so that, when $e$
-        belongs to the cycle, it is restored inside an endpoint disk.  Let
-        $H$ be the resulting graph of order 24.  Prescribe $ab$ in $H$ and,
-        when $e$ lies outside the cycle, also prescribe its image in $H$.
-        By $\mathcal P_2(24)$, these edges are uncrossed in some 1-planar
-        drawing of $H$.  Expanding this drawing gives a 1-planar drawing of
-        $G$ in which $e$ is uncrossed.  If $G$ has no 4-cycle, then it has
-        girth at least five, and \cref{clm:flexible26} gives the same
-        conclusion.  Since $e$ was arbitrary, $G$ is $1$-flexible, a
-        contradiction.  Thus $\mathcal P_1(26)$ holds.
+        By \cref{lem:flexibility-reduction}, applied using
+        $\mathcal P_2(24)$ and \cref{clm:flexible26},
+        $\mathcal P_1(26)$ holds.
 
         \item \emph{$\mathcal P_0(28)$.}
-        Suppose that $\mathcal P_0(28)$ is false, and let $G$ be a smallest
-        subcubic non-1-planar graph of order at most 28.  By
-        \cref{lem:flexibility-core} with $k=0$, the graph $G$ is biconnected,
-        cubic, and triangle-free.  Since $1$-flexibility implies
-        1-planarity, $\mathcal P_1(26)$ gives $|V(G)|>26$.  As a cubic graph
-        has even order, $G$ has order 28.
-
-        If $G$ contains a 4-cycle, form the graph $H$ from
-        \cref{lem:4-cycle-expansion}.  The graph $H$ has order 26, so
-        $\mathcal P_1(26)$ provides a 1-planar drawing of $H$ in which $ab$
-        is uncrossed.  By \cref{lem:4-cycle-expansion}, this drawing expands
-        to a 1-planar drawing of $G$.  If $G$ has no 4-cycle, then it has
-        girth at least five.  If its girth is five,
-        \cref{clm:girth5-28} applies; if its girth is at least six,
-        \cref{clm:girth6-28} applies.  Every case contradicts the choice of
-        $G$.  Thus $\mathcal P_0(28)$ holds.
+        By \cref{lem:flexibility-reduction}, applied using
+        $\mathcal P_1(26)$ and
+        \cref{clm:girth5-28,clm:girth6-28}, $\mathcal P_0(28)$ holds.
     \end{itemize}
 
     TODO: conclude that the claim of the theorem holds
