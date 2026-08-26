@@ -379,7 +379,7 @@ minimum order in that class.
 
 By \cref{lem:flexibility-core}, it suffices to consider triangle-free cubic
 graphs.
-The next four lemmas describe reduction rules for instances of girth four
+The next three lemmas describe reduction rules for instances of girth four
 and five:
 they replace a 4-cycle or a 5-cycle by a
 smaller graph and specify which edges must remain uncrossed so that a drawing
@@ -484,135 +484,96 @@ see \cref{fig:5-cycle-reduction}.
     \label{fig:5-cycle-path-expansion}
 \end{figure}
 
-\begin{lemma}\label{lem:overlapping-5-cycle-expansion}
-    Let $H$ be a path reduction of a 5-cycle in a cubic graph $G$ of girth
-    five, and let $abc$ be the new path. Suppose that $abc$ lies on a
-    5-cycle $D$ of $H$. Let $K$ be the path reduction of $D$ with new path
-    $pqr$, chosen so that the third neighbor of $b$ is adjacent to $q$.
-    If $K$ has a 1-planar drawing in which $pq$ and $qr$ are uncrossed,
-    then $G$ is 1-planar.
-\end{lemma}
-
-\begin{figure}[!ht]
-    \centering
-    \input{pics/overlapping_five_cycle_reduction}
-    \caption{The path reduction from $H$ to $K$ in
-    \cref{lem:overlapping-5-cycle-expansion}.  Here $y_0$ and $y_3$ are the
-    neighbors of $x_0$ and $x_3$, respectively, outside the displayed
-    5-cycle.}
-    \label{fig:overlapping-5-cycle-reduction}
-\end{figure}
-
-\begin{proof}
-    The two vertices of $D-\{a,b,c\}$ are outside the original 5-cycle.
-    Girth five excludes the case in which they attach at consecutive
-    vertices of the original cycle.  Up to a dihedral relabeling, the patch
-    to be restored therefore consists of
-    $v_0,\ldots,v_4,x_0,x_3$, with the additional edges
-    $v_0x_0,v_3x_3,x_0x_3$.
-
-    Take a regular neighborhood of the uncrossed path in $K$.  Its five
-    attachment portions occur, up to reflection, in the four boundary orders
-    shown in \cref{fig:overlapping-5-cycle-expansion}.  The figure gives a
-    local drawing that restores the seven-vertex patch for each order.  Here
-    $d_0=v_0x_0$ and $d_3=v_3x_3$.  Every crossing uses two edges of the
-    restored patch, so no further edge of the drawing of $K$ must be kept
-    uncrossed.
-\end{proof}
-
-\begin{figure}[!ht]
-    \centering
-    \input{pics/overlapping_five_cycle_expansion}
-    \caption{Local drawings for
-    \cref{lem:overlapping-5-cycle-expansion}.  Vertices $x_0,x_3$ belong to
-    the second 5-cycle; the labels below the drawings give the cyclic orders
-    of the five attachments leaving the restored patch.}
-    \label{fig:overlapping-5-cycle-expansion}
-\end{figure}
+Similarly to a path reduction, we define a \df{vertex reduction} as follows.
+Let $C=(v_0,\ldots,v_4)$ be a 5-cycle, let $x_i$ be the neighbor of $v_i$
+outside $C$, and write $c_i=v_iv_{i+1}$ and $s_i=v_ix_i$, with indices
+modulo five.  The vertex reduction of $C$ is the graph obtained by contracting
+$C$ to one vertex; the five edges corresponding to $s_0,\ldots,s_4$ are its
+\df{attachments}.
 
 \begin{lemma}\label{lem:5-cycle-star-expansion}
-    Let $C=(v_0,\ldots,v_4)$ be a chordless 5-cycle in a cubic graph $G$,
-    and let $x_i$ be the neighbor of $v_i$ outside $C$.  Suppose that the
-    vertices $x_0,\ldots,x_4$ are distinct, and let $J$ be obtained by
-    contracting $C$ to one vertex.  Write $c_i=v_iv_{i+1}$ and
-    $s_i=v_ix_i$, with indices modulo five, and call the edges $s_i$ the
-    attachments of $C$.
+    Let $H$ be the vertex reduction of a 5-cycle $C$ in a cubic graph $G$
+    of girth five.
     \begin{enumerate}[(i)]
-        \item If $J$ has a 1-planar drawing in which all five edges
-        $s_0,\ldots,s_4$ are uncrossed, then, for every $i$, the graph $G$
-        has a 1-planar drawing in which the three edges incident with $v_i$
-        are uncrossed.
-        \item Let $e\in E(J)$.  If $e$ is not an attachment, suppose that
-        $J$ has a 1-planar drawing in which $e$ and at least three
-        attachments are uncrossed.  If $e=s_i$, instead suppose that $e$ and
-        at least three of the other four attachments are uncrossed.  In
-        either case, $G$ has a 1-planar drawing in which $e$ is uncrossed.
+        \item If $H$ has a 1-planar drawing in which all five attachments
+        are uncrossed, then, for every $i$, $G$ has a 1-planar drawing in
+        which the three edges incident with $v_i$ are uncrossed.
+
+        \item Let $e\in E(H)$.  If $H$ has a 1-planar drawing in which $e$
+        and at least three attachments different from $e$ are uncrossed,
+        then $G$ has a 1-planar drawing in which $e$ is uncrossed.
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-    Take a disk around the contracted vertex.  Fixing $s_0$ as the first
-    attachment and identifying an order with its reversal leaves twelve
-    possible cyclic orders on the boundary of the disk.  These are exactly
-    the rows of \cref{tab:5-cycle-star-expansion}.  In every row, the crossing
-    pairs in each column form a matching, avoid the edges required to remain
-    uncrossed, and yield a planar graph after planarization with the prescribed
-    boundary order.  The second column
-    of \cref{tab:5-cycle-star-expansion} gives a local drawing for each order
-    whose attachment crossings use only $s_0,s_1$.  Relabeling the cycle maps
-    any chosen consecutive pair $s_j,s_{j+1}$ to this pair.  Any three
-    attachments contain a consecutive pair.  If $e$ is an attachment, any
-    three of the other four contain a consecutive pair avoiding $e$.
-    Choosing this pair ensures that the local drawing does not cross $e$;
-    if $e$ is not an attachment, it lies outside the replacement disk.
-    This proves (ii).
+    Assume first that $H$ has a 1-planar drawing in which all five
+    attachments are uncrossed.  Consider a disk around the contracted vertex.
+    The five attachments meet the boundary of the disk in
+    $(5-1)!/2=12$ possible cyclic orders up to rotation and reflection,
+    listed in
+    \cref{tab:5-cycle-star-expansion}.  To prove part~(i) for an arbitrary
+    $v_i$, relabel the cycle so that $i=0$.  It then suffices to preserve the
+    three edges $c_4,c_0,s_0$ incident with $v_0$.  For every boundary
+    order, the second column gives a crossing pattern whose planarization fits
+    inside the disk and in which these three edges are uncrossed.  The listed
+    crossing pairs form a matching, and every attachment used in a crossing
+    is uncrossed outside the disk.  Inserting the corresponding drawing
+    therefore proves part~(i).
 
-    For (i), it is enough by symmetry to preserve the star
-    $\{c_4,c_0,s_0\}$.  The third column gives a local drawing for every
-    boundary order in which these three edges are uncrossed.  Its attachment
-    crossings use only $s_1,s_2,s_3,s_4$, all of which are uncrossed outside
-    the disk.  Thus every listed local drawing is 1-planar, and inserting it
-    into the disk proves both statements.
+    For part~(ii), assume that $H$ has a 1-planar drawing in which $e$ and
+    three attachments different from $e$ are uncrossed.  Among these three
+    attachments, two correspond to consecutive vertices of $C$.  Relabel
+    them as $s_0,s_1$, and take a disk around the contracted vertex.  For
+    every boundary order, the last column of
+    \cref{tab:5-cycle-star-expansion} gives a crossing pattern whose
+    attachment crossings use only $s_0,s_1$.  Again, the listed pairs form a
+    matching and their planarization fits inside the disk.  Since $s_0,s_1$
+    are uncrossed outside the disk, the resulting drawing is 1-planar.
+    Moreover, the local drawing does not cross $e$: if $e$ is not an
+    attachment, it lies outside the disk, and if it is an attachment, it is
+    different from $s_0,s_1$.  Thus $e$ remains uncrossed.
 \end{proof}
 
 \begin{table}[!ht]
     \centering
-    \caption{Crossing pairs for the 5-cycle star expansion.  The ordinary
-    column permits local crossings on $s_0,s_1$; the last column preserves
-    the star $\{c_4,c_0,s_0\}$.}
+    \caption{Crossing patterns for the local expansions in
+    \cref{lem:5-cycle-star-expansion}.  The second column preserves
+    $c_4,c_0,s_0$ as required in part~(i); in the last column, only $s_0,s_1$
+    participate in crossings, as required in part~(ii).}
     \label{tab:5-cycle-star-expansion}
-    \begin{tabular}{@{}>{$}c<{$}@{\qquad}>{$}l<{$}@{\qquad}>{$}l<{$}@{}}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{$}c<{$}>{$}l<{$}>{$}l<{$}@{}}
         \toprule
-        \multicolumn{1}{c}{boundary order} &
-        \multicolumn{1}{c}{ordinary expansion} &
-        \multicolumn{1}{c}{star at $v_0$} \\
+        \multicolumn{1}{c}{cyclic order} &
+        \multicolumn{1}{c}{crossing pattern, part~(i)} &
+        \multicolumn{1}{c}{crossing pattern, part~(ii)} \\
         \midrule
-        01234&\varnothing&\varnothing\\
-        01243&c_2\mathbin\times c_4&c_2\mathbin\times s_4\\
-        01324&c_1\mathbin\times c_3&c_1\mathbin\times c_3\\
-        01342&\{c_1\mathbin\times s_0,c_2\mathbin\times c_4\}&
-               \{c_1\mathbin\times c_3,s_2\mathbin\times s_4\}\\
-        01423&\{c_1\mathbin\times c_3,c_4\mathbin\times s_1\}&
-               c_1\mathbin\times s_4\\
-        01432&c_1\mathbin\times c_4&
-               \{c_1\mathbin\times s_4,c_3\mathbin\times s_2\}\\
-        02134&c_0\mathbin\times c_2&c_2\mathbin\times s_1\\
-        02143&c_2\mathbin\times s_0&
-               \{c_2\mathbin\times s_1,s_3\mathbin\times s_4\}\\
-        02314&c_3\mathbin\times s_1&c_3\mathbin\times s_1\\
-        02413&\{c_1\mathbin\times c_4,c_2\mathbin\times s_0,
-                 c_3\mathbin\times s_1\}&
-               \{c_1\mathbin\times c_3,s_1\mathbin\times s_3,
-                 s_2\mathbin\times s_4\}\\
-        03124&\{c_0\mathbin\times c_2,c_3\mathbin\times s_0\}&
-               \{c_1\mathbin\times c_3,s_1\mathbin\times s_3\}\\
-        03214&c_0\mathbin\times c_3&
-               \{c_1\mathbin\times s_3,c_3\mathbin\times s_1\}\\
+        (s_0,s_1,s_2,s_3,s_4)&\varnothing&\varnothing\\
+        (s_0,s_1,s_2,s_4,s_3)&c_2\mathbin\times s_4&c_2\mathbin\times c_4\\
+        (s_0,s_1,s_3,s_2,s_4)&c_1\mathbin\times c_3&c_1\mathbin\times c_3\\
+        (s_0,s_1,s_3,s_4,s_2)&\{c_1\mathbin\times c_3,s_2\mathbin\times s_4\}&
+               \{c_1\mathbin\times s_0,c_2\mathbin\times c_4\}\\
+        (s_0,s_1,s_4,s_2,s_3)&c_1\mathbin\times s_4&
+               \{c_1\mathbin\times c_3,c_4\mathbin\times s_1\}\\
+        (s_0,s_1,s_4,s_3,s_2)&\{c_1\mathbin\times s_4,c_3\mathbin\times s_2\}&
+               c_1\mathbin\times c_4\\
+        (s_0,s_2,s_1,s_3,s_4)&c_2\mathbin\times s_1&c_0\mathbin\times c_2\\
+        (s_0,s_2,s_1,s_4,s_3)&\{c_2\mathbin\times s_1,s_3\mathbin\times s_4\}&
+               c_2\mathbin\times s_0\\
+        (s_0,s_2,s_3,s_1,s_4)&c_3\mathbin\times s_1&c_3\mathbin\times s_1\\
+        (s_0,s_2,s_4,s_1,s_3)&\{c_1\mathbin\times c_3,s_1\mathbin\times s_3,
+                 s_2\mathbin\times s_4\}&
+               \{c_1\mathbin\times c_4,c_2\mathbin\times s_0,
+                 c_3\mathbin\times s_1\}\\
+        (s_0,s_3,s_1,s_2,s_4)&\{c_1\mathbin\times c_3,s_1\mathbin\times s_3\}&
+               \{c_0\mathbin\times c_2,c_3\mathbin\times s_0\}\\
+        (s_0,s_3,s_2,s_1,s_4)&\{c_1\mathbin\times s_3,c_3\mathbin\times s_1\}&
+               c_0\mathbin\times c_3\\
         \bottomrule
-    \end{tabular}
+    \end{tabular*}
 \end{table}
 
-The 4-cycle expansion above implies the following general reduction.
+As the final result of this section, we show how to reduce $\mathcal P_k(n)$
+to $\mathcal P_{k+1}(n-2)$.
 
 \begin{lemma}\label{lem:flexibility-reduction}
     Let $n\geq4$ be even and let $k\in\{0,1,2\}$. Suppose that
@@ -622,35 +583,37 @@ The 4-cycle expansion above implies the following general reduction.
 \end{lemma}
 
 \begin{proof}
-    Suppose that $\mathcal P_k(n)$ is false.  Since a cubic counterexample
-    is also subcubic, let $G$ be a smallest subcubic graph that is not
-    $k$-flexible; it has order at most $n$.  By
-    \cref{lem:flexibility-core}, $G$ is biconnected, cubic, and
-    triangle-free.  Since $\mathcal P_{k+1}(n-2)$ implies
-    $\mathcal P_k(n-2)$, and cubic graphs have even order, $G$ has order
-    $n$.  It is also nonplanar.
+    Suppose that $\mathcal P_k(n)$ is false.  Among all subcubic graphs that
+    are not $k$-flexible, choose one, say $G$, of minimum order.  A cubic
+    counterexample of order at most $n$ exists, so $G$ also has order at most
+    $n$.  By \cref{lem:flexibility-core}, $G$ is biconnected, cubic, and
+    triangle-free.  Moreover, $\mathcal P_{k+1}(n-2)$ implies
+    $\mathcal P_k(n-2)$.  Since cubic graphs have even order, $G$ therefore
+    has order $n$.  Finally, $G$ is nonplanar, since every planar graph is
+    $k$-flexible.
 
-    Fix a set $F\subseteq E(G)$ of at most $k$ edges that cannot all be kept
-    uncrossed. If $G$ has no 4-cycle, then it has girth at least five and the
-    second hypothesis applies. Otherwise, choose a 4-cycle $C$.
+    Choose a set $F\subseteq E(G)$ of at most $k$ edges that cannot all be
+    kept uncrossed.  If $G$ has no 4-cycle, then its triangle-freeness implies
+    that it has girth at least five.  The second hypothesis would then make
+    $G$ $k$-flexible, a contradiction.  Hence $G$ contains a 4-cycle.
 
-    First suppose that $F$ is not a pair of adjacent edges of $C$. Choose
-    one of the two path reductions so that every edge of $F\cap E(C)$ is
-    among $c_0,c_2$. In the reduced graph prescribe $ab$ and the images of
-    the edges in $F\setminus E(C)$. This is a set of at most $k+1$ edges, so
-    $\mathcal P_{k+1}(n-2)$ supplies the required drawing. Part (i) of
-    \cref{lem:4-cycle-expansion} expands it to a drawing of $G$ in which
-    every edge of $F$ is uncrossed.
+    Let $C$ be a 4-cycle.  Suppose first that $F$ does not consist of two
+    adjacent edges of $C$.  Since $|F|\leq k\leq2$, one of the two path
+    reductions of $C$ can be chosen so that every edge of
+    $F\cap E(C)$ belongs to $\{c_0,c_2\}$.  Let $H$ be the resulting graph.
+    In $H$, prescribe $ab$ together with the edges corresponding to
+    $F\setminus E(C)$.  There are at most $k+1$ prescribed edges, so
+    $\mathcal P_{k+1}(n-2)$ supplies the required drawing of $H$.
+    Part~(i) of \cref{lem:4-cycle-expansion} expands it to a drawing of $G$
+    in which every edge of $F$ is uncrossed, a contradiction.
 
-    It remains to consider the case in which $F$ consists of two adjacent
-    edges of $C$. Relabel them as $c_0,c_1$, take the corresponding path
-    reduction, and prescribe $ab$ and $ax_1$. Part (ii) of
-    \cref{lem:4-cycle-expansion} again gives the required drawing of $G$.
+    It remains that $F$ consists of two adjacent edges of $C$.  Relabel them
+    as $c_0,c_1$, and take the corresponding path reduction $H$.  Prescribe
+    $ab$ and $ax_1$ in $H$.  By $\mathcal P_{k+1}(n-2)$, these edges can be
+    kept uncrossed, and part~(ii) of \cref{lem:4-cycle-expansion} again
+    produces a drawing of $G$ in which every edge of $F$ is uncrossed, a
+    contradiction.
 \end{proof}
-
-Consequently, it suffices to verify $3$-flexibility for biconnected,
-triangle-free cubic graphs of order at most 22 and $2$-flexibility for
-biconnected, nonplanar cubic graphs of order 24 and girth at least five.
 
 \subsection{Verification}
 \label{sect:facts}
@@ -804,21 +767,41 @@ patterns and testing the planarity of the corresponding graphs $G_M$.
 \begin{proof}[Proof (computational)]
     There are $652{,}157{,}758$ pairwise nonisomorphic biconnected,
     nonplanar cubic graphs of order 28 and girth five.  Fix such a graph $G$.
-    For every 5-cycle of $G$, we consider all reductions from
-    \cref{lem:5-cycle-path-expansion}.  Write $H$ for a resulting order-26
-    graph and $abc$ for its replacement path, with middle vertex $b$.  The
+    For every 5-cycle $C=(v_0,\ldots,v_4)$ of $G$, we consider all its path
+    reductions.  Write $H$ for a resulting order-26 graph and $abc$ for its
+    new path, with middle vertex $b$.  The
     edges incident with $a$, $b$, or $c$ but not belonging to $abc$ are the
     \df{attachments} of the path.  Since $G$ has girth five, every such
     reduction is simple.
 
-    We first look for a second 5-cycle of $H$ that contains the entire path
-    $abc$.  Replace this cycle by a path $pqr$, assigning the attachment at
-    $b$ to the middle vertex $q$, and let $K$ be the resulting order-24
-    graph.  Suppose that $K$ is biconnected and has girth at least five.  If
-    $K$ is planar, it has a drawing in which $pq$ and $qr$ are uncrossed; if
-    it is nonplanar, such a drawing follows from \cref{clm:flexible24}.
-    In either case, \cref{lem:overlapping-5-cycle-expansion} restores $G$ and
-    proves that it is 1-planar.
+    We first look for a second 5-cycle $D$ of $H$ that contains the entire
+    path $abc$.  Replace $D$ by a path $pqr$, assigning the third neighbor
+    of $b$ to $q$, and let $K$ be the resulting order-24 graph.  Suppose
+    that $K$ is biconnected and has girth at least five.  If $K$ is planar,
+    it has a drawing in which $pq$ and $qr$ are uncrossed; if it is
+    nonplanar, such a drawing follows from \cref{clm:flexible24}.
+
+    The two vertices of $D-\{a,b,c\}$ are outside $C$.  Girth five excludes
+    the case in which they attach at consecutive vertices of $C$.  Up to a
+    dihedral relabeling, the patch to be restored therefore consists of
+    $v_0,\ldots,v_4,x_0,x_3$, with the additional edges
+    $v_0x_0,v_3x_3,x_0x_3$.  Take a regular neighborhood of the uncrossed
+    path $pqr$.  Its five attachment portions occur, up to reflection, in
+    the four boundary orders shown in
+    \cref{fig:overlapping-5-cycle-expansion}.  The figure gives a local
+    drawing that restores the seven-vertex patch for each order.  Here
+    $d_0=v_0x_0$ and $d_3=v_3x_3$.  Every crossing uses two edges of the
+    restored patch, so the resulting drawing of $G$ is 1-planar.
+
+    \begin{figure}[!ht]
+        \centering
+        \input{pics/overlapping_five_cycle_expansion}
+        \caption{Local drawings for the double 5-cycle reduction.  Vertices
+        $x_0,x_3$ belong to the second 5-cycle; the labels below the drawings
+        give the cyclic orders of the five attachments leaving the restored
+        patch.}
+        \label{fig:overlapping-5-cycle-expansion}
+    \end{figure}
 
     Two further reductions use a cycle $D$ of length $d\in\{5,6\}$ in $H$
     of the form
