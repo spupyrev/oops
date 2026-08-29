@@ -244,7 +244,8 @@ Therefore, computationally verifying the claim of \cref{thm:cubic28} is practica
 We instead suggest a hybrid approach in which we provide several reduction
 rules that reduce the entire search space to a small set of tractable \emph{facts}
 about cubic graphs of small orders.  Each such fact can be verified computationally
-on a desktop machine within just a few days, while the reduction rules
+on a desktop machine within just a few days (\cref{tab:cubic28-runtime}),
+while the reduction rules
 (\crefrange{lem:flexibility-core}{lem:flexibility-reduction}) are proved
 combinatorially.  This combination reduces the required
 computational runtime by a few orders of magnitude.
@@ -263,7 +264,7 @@ For integers $k,n\geq 0$, define the following statement:
 \text{every cubic graph of order at most $n$ is $k$-flexible}.
 \]
 The claim of \cref{thm:cubic28} is $\mathcal P_0(28)$.
-By \cref{lem:flexibility-core} (stated in the next section), a smallest counterexample to the claim
+By \cref{lem:flexibility-core} (stated in the next subsection), a smallest counterexample to the claim
 would be biconnected, cubic, and triangle-free.
 Let $G$ be such a graph of order 28, and consider its girth.
 If its girth is five (resp., at least six), then $G$ is 1-planar by
@@ -281,10 +282,39 @@ reduces this to $\mathcal P_2(24)$ and $\mathcal P_3(22)$, respectively.
 Finally, \cref{clm:flexible22} establish
 $\mathcal P_3(22)$.
 
-The next of the section is organized as follows. In \cref{sect:building} we
+Next in \cref{sect:building} we
 provide the utilized reduction rules which serve as the basis of computational
 facts discussed in \cref{sect:facts}.
 
+\begin{table}[!tb]
+    \small
+    \centering
+    \caption{Computational tests used in the proof. Running times are rounded
+        wall-clock measurements on 48 cores.}
+    \label{tab:cubic28-runtime}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrr@{}}
+        \toprule
+        result & graph class & test & instances & running time \\
+        \midrule
+        \cref{clm:flexible22} & girth $\geq 4$, $n\leq 22$ & 3-flexible
+        & $1{,}538{,}493$ & 18 h \\
+        \cref{clm:flexible24} & girth $\geq 5$, $n=24$ & 2-flexible
+        & $1{,}620{,}470$ & 32 h \\
+        \cref{clm:flexible26} & girth $\geq 5$, $n=26$ & 1-flexible, cores
+        & $4{,}881{,}876$ & 34 h \\
+        & & 1-flexible, fallback
+        & $9{,}287$ & $<1$ h \\
+        \cref{clm:girth5-28} & girth $=5$, $n=28$ & classification
+        & $652{,}157{,}758$ & 16 h \\
+        & & 1-planarity, reduced records
+        & $3{,}788{,}793$ & 18 h \\
+        & & 1-planarity, fallback
+        & $1{,}522{,}464$ & 35 h \\
+        \cref{clm:girth6-28} & girth $\geq 6$, $n=28$ & 1-planarity
+        & $4{,}624{,}501$ & 69 h \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
 
 \subsection{Building Blocks}
 \label{sect:building}
@@ -393,7 +423,8 @@ neighbor of \(v_i\) outside \(C\), and write \(c_i=v_iv_{i+1}\) and
 \(ax_0,ax_1,bx_2,bx_3\); see \cref{fig:4-cycle-reduction}.
   For \(\ell=5\), delete \(C\), introduce a path
 \(abc\), and add the edges \(ax_0,ax_1,bx_2,cx_3,cx_4\);
-see \cref{fig:5-cycle-reduction}.
+see \cref{fig:5-cycle-reduction}.  In either case, the edges corresponding
+to $s_0,\ldots,s_{\ell-1}$ are the \df{attachments} of the reduction.
 
 \begin{lemma}\label{lem:4-cycle-expansion}
     Let \(H\) be a path reduction of a 4-cycle in a cubic graph \(G\) of
@@ -488,8 +519,8 @@ Similarly to a path reduction, we define a \df{vertex reduction} as follows.
 Let $C=(v_0,\ldots,v_4)$ be a 5-cycle, let $x_i$ be the neighbor of $v_i$
 outside $C$, and write $c_i=v_iv_{i+1}$ and $s_i=v_ix_i$, with indices
 modulo five.  The vertex reduction of $C$ is the graph obtained by contracting
-$C$ to one vertex; the five edges corresponding to $s_0,\ldots,s_4$ are its
-\df{attachments}.
+$C$ to one vertex; its attachments are the five edges corresponding to
+$s_0,\ldots,s_4$.
 
 \begin{lemma}\label{lem:5-cycle-star-expansion}
     Let $H$ be the vertex reduction of a 5-cycle $C$ in a cubic graph $G$
@@ -626,35 +657,6 @@ The third and fourth facts first apply the 5-cycle reductions from
 reduced graphs.  The numbers of tested instances and the corresponding
 running times are summarized in \cref{tab:cubic28-runtime}.
 
-\begin{table}[!tb]
-    \small
-    \centering
-    \caption{Computational tests used in the proof. Running times are rounded
-        wall-clock measurements on 48 cores.}
-    \label{tab:cubic28-runtime}
-    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrr@{}}
-        \toprule
-        result & graph class & test & instances & running time \\
-        \midrule
-        \cref{clm:flexible22} & girth $\geq 4$, $n\leq 22$ & 3-flexible
-        & $1{,}538{,}493$ & 18 h \\
-        \cref{clm:flexible24} & girth $\geq 5$, $n=24$ & 2-flexible
-        & $1{,}620{,}470$ & 32 h \\
-        \cref{clm:flexible26} & girth $\geq 5$, $n=26$ & 1-flexible, cores
-        & $4{,}881{,}876$ & 34 h \\
-        & & 1-flexible, fallback
-        & $9{,}287$ & $<1$ h \\
-        \cref{clm:girth5-28} & girth $=5$, $n=28$ & classification
-        & $652{,}157{,}758$ & 16 h \\
-        & & 1-planarity, reduced records
-        & $3{,}788{,}793$ & 18 h \\
-        & & 1-planarity, fallback
-        & $1{,}522{,}464$ & 35 h \\
-        \cref{clm:girth6-28} & girth $\geq 6$, $n=28$ & 1-planarity
-        & $4{,}624{,}501$ & 69 h \\
-        \bottomrule
-    \end{tabular*}
-\end{table}
 
 
 
@@ -723,7 +725,7 @@ testing the planarity of the corresponding graphs $G_M$.
     of one reduced graph prove the $1$-flexibility of every graph obtained by
     expanding its degree-five vertex into a 5-cycle.  We test one
     representative from each group; if the required drawings are not found,
-    we test all possible expansions directly. Next we discuss the procedure
+    we test all possible expansions directly. Next we discuss the process
     in more details.
 
     For each graph $G$ of girth five, choose a 5-cycle $C$, apply the vertex reduction
@@ -786,104 +788,113 @@ testing the planarity of the corresponding graphs $G_M$.
 
 \begin{proof}[Proof (computational)]
     There are $652{,}157{,}758$ biconnected, nonplanar cubic graphs with
-    $n=28$ and girth $5$, up to isomorphism.  Fix such a graph $G$.
-    For every 5-cycle $C=(v_0,\ldots,v_4)$ of $G$, we consider all its path
-    reductions.  Write $H$ for a resulting order-26 graph and $abc$ for its
-    new path, with middle vertex $b$.  The
-    edges incident with $a$, $b$, or $c$ but not belonging to $abc$ are the
-    \df{attachments} of the path.  Since $G$ has girth five, every such
-    reduction is simple.
+    $n=28$ and girth $5$, up to isomorphism.
+    Since this family is too large to test directly, we assign each graph to
+    one of several smaller graphs.  Fix a graph $G$ in the family.  For every
+    5-cycle $C=(v_0,\ldots,v_4)$ of $G$, let $H$ range over its path
+    reductions.  Since $G$ has girth five, every such reduction is simple.
+    We classify $G$ using the following priority.
+    \begin{enumerate}[(a)]
+        \item If, for some $H$, a second 5-cycle $D$ containing the entire
+        path $abc$ has a path reduction $K$ that is biconnected and has girth
+        at least five, assign $G$ to one such double 5-cycle reduction.  Write
+        $pqr$ for the replacement path in $K$, assigning the third neighbor
+        of $b$ to $q$.
 
-    We first look for a second 5-cycle $D$ of $H$ that contains the entire
-    path $abc$.  Replace $D$ by a path $pqr$, assigning the third neighbor
-    of $b$ to $q$, and let $K$ be the resulting order-24 graph.  Suppose
-    that $K$ is biconnected and has girth at least five.  If $K$ is planar,
-    it has a drawing in which $pq$ and $qr$ are uncrossed; if it is
-    nonplanar, such a drawing follows from \cref{clm:flexible24}.
+        \item If no double 5-cycle reduction applies, search all the graphs
+        $H$ for a cycle $D$ of length $d\in\{5,6\}$ of the form
+        \(
+            D=(b,a,u_0,u_1,\ldots,u_{d-4},m),
+        \)
+        where $au_0$ and $bm$ are the edges of $D$ incident with $a$ and
+        $b$, respectively, that do not belong to $abc$.  Contract
+        $V(D)\cup\{c\}$ to a single vertex $z$.  If this produces a simple
+        connected graph, we call it a \df{quotient}.  For $d=5$, the
+        quotient has order 21, the vertex $z$ has degree six, and every
+        other vertex has degree three.  For $d=6$, it has order 20, the
+        vertex $z$ has degree seven, and every other vertex has degree three.
+        If a degree-six quotient exists, assign $G$ to one; otherwise, use a
+        degree-seven quotient if one exists.
 
-    The two vertices of $D-\{a,b,c\}$ are outside $C$.  Girth five excludes
-    the case in which they attach at consecutive vertices of $C$.  Up to a
-    dihedral relabeling, the patch to be restored therefore consists of
-    $v_0,\ldots,v_4,x_0,x_3$, with the additional edges
-    $v_0x_0,v_3x_3,x_0x_3$.  Take a regular neighborhood of the uncrossed
-    path $pqr$.  Its five attachment portions occur, up to reflection, in
-    the four boundary orders shown in
+        \item If neither of the preceding constructions applies, retain one
+        pair $(H,b)$ obtained by a path reduction.
+    \end{enumerate}
+    The double reduction applies to $254{,}354{,}420$ graphs, degree-six
+    quotients are selected for $350{,}383{,}009$ graphs, degree-seven
+    quotients for $45{,}970{,}275$ graphs, and pairs $(H,b)$ for the
+    remaining $1{,}450{,}054$ graphs.  These four numbers sum to
+    $652{,}157{,}758$.
+
+    \smallskip
+    \noindent\emph{Reduced records.}
+    We first explain why every graph assigned to the double reduction is
+    1-planar.  If $K$ is planar, it has a drawing in which $pq$ and $qr$ are
+    uncrossed; if it is nonplanar, such a drawing follows from
+    \cref{clm:flexible24}.  The two vertices of $D-\{a,b,c\}$ are outside
+    $C$.  Girth five excludes the case in which they attach at consecutive
+    vertices of $C$.  Up to a dihedral relabeling, the subgraph to be
+    restored therefore consists of $v_0,\ldots,v_4,x_0,x_3$, with the additional
+    edges $v_0x_0,v_3x_3,x_0x_3$.  Take a regular neighborhood of the
+    uncrossed path $pqr$.  The five edge portions leaving the path occur, up
+    to reflection, in the four boundary orders shown in
     \cref{fig:overlapping-5-cycle-expansion}.  The figure gives a local
-    drawing that restores the seven-vertex patch for each order.  Here
-    $d_0=v_0x_0$ and $d_3=v_3x_3$.  Every crossing uses two edges of the
-    restored patch, so the resulting drawing of $G$ is 1-planar.
+    drawing that restores the seven-vertex subgraph for each order.  Every
+    crossing uses two edges of the restored subgraph, so the resulting
+    drawing of $G$ is 1-planar.
 
     \begin{figure}[!ht]
         \centering
         \input{pics/overlapping_five_cycle_expansion}
         \caption{Local drawings for the double 5-cycle reduction.  Vertices
         $x_0,x_3$ belong to the second 5-cycle; the labels below the drawings
-        give the cyclic orders of the five attachments leaving the restored
-        patch.}
+        give the cyclic orders of the five edges leaving the restored
+        subgraph.}
         \label{fig:overlapping-5-cycle-expansion}
     \end{figure}
 
-    Two further reductions use a cycle $D$ of length $d\in\{5,6\}$ in $H$
-    of the form
-    \[
-        D=(b,a,\ell,u_1,\ldots,u_{d-4},m),
-    \]
-    where $a\ell$ is an attachment at $a$ and $bm$ is the attachment at
-    $b$.  Contract the vertices $V(D)\cup\{c\}$ to a single vertex $z$.  If
-    this produces a simple connected graph, we call it a \df{quotient}.
-    When $d=5$, the quotient has order 21, the vertex $z$ has degree six,
-    and every other vertex has degree three.  When $d=6$, the quotient has
-    order 20, the vertex $z$ has degree seven, and every other vertex has
-    degree three.  The two contractions are shown in
-    \cref{fig:fact4-overlap-quotients}.  Restoring the contracted vertices
-    recovers $H$, and subsequently reversing the first 5-cycle reduction
-    recovers $G$.  We refer to this combined replacement of $z$ as the
-    \df{patch} of the quotient.
+    For the other three groups, we identify isomorphic quotients and
+    isomorphic pairs $(H,b)$.  Two pairs $(H,b)$ and $(H',b')$ are isomorphic
+    if there is a graph isomorphism from $H$ to $H'$ that maps $b$ to $b'$.
+    One representative of each resulting class is called a \df{reduced
+    record}; there are $3{,}788{,}793$ such records.
 
-    Consider a drawing of a quotient in which all edges incident with $z$
+    For a quotient record, restoring the subgraph contracted to $z$ recovers
+    $H$, and reversing the first path reduction then recovers $G$.  The two
+    contracted subgraphs are shown in \cref{fig:fact4-overlap-quotients}.
+    Consider a drawing of the quotient in which all edges incident with $z$
     are uncrossed.  A sufficiently small disk around $z$ meets these edges
-    in a cyclic order, called their \df{boundary order}.  For six labeled
-    edges there are $(6-1)!/2=60$ boundary orders up to rotation and
-    reflection, and for seven labeled edges there are
-    $(7-1)!/2=360$.  We tested every order by finding a crossing pattern for
-    the corresponding patch and checking that its planarization fits inside
-    the disk with that boundary order.  All 60 orders of the degree-six
-    patch pass this test.  For the degree-seven patch, 355 of the 360 orders
-    pass; call these orders \df{admissible}.
+    in a cyclic order, called their \df{boundary order}.  There are
+    $(6-1)!/2=60$ boundary orders for six labeled edges and
+    $(7-1)!/2=360$ for seven labeled edges, up to rotation and reflection.
+    We tested every order by finding a crossing pattern for the corresponding
+    subgraph replacing $z$ and checking that its planarization fits inside
+    the disk.  All 60 orders of the degree-six replacement pass this test.
+    For the degree-seven replacement, 355 of the 360 orders pass.
 
-    It follows that a degree-six quotient certifies all graphs assigned to
-    it whenever it has a 1-planar drawing in which the six edges incident
-    with $z$ are uncrossed.  For a degree-seven quotient, the correspondence
-    between its seven edges at $z$ and the seven attachments of the patch
-    may differ among the assigned graphs.  For every such correspondence,
-    we find a 1-planar drawing of the quotient in which all seven edges at
-    $z$ are uncrossed and their boundary order is admissible.  Inserting the
-    appropriate patch then gives a 1-planar drawing of the assigned graph.
+    Thus, for a degree-six quotient, we search for a 1-planar drawing in
+    which all six edges incident with $z$ are uncrossed.  For a degree-seven
+    quotient, the correspondence between its seven edges at $z$ and the
+    seven edges leaving the restored subgraph may differ among the assigned
+    graphs.  For every such correspondence, we search for a 1-planar drawing
+    in which all seven edges at $z$ are uncrossed and their boundary order is
+    one of these 355 orders.  Restoring the appropriate subgraph then gives a
+    1-planar drawing of every graph assigned to the quotient.  Finally, for
+    a pair $(H,b)$, we
+    search for a 1-planar drawing of $H$ in which the three edges incident
+    with $b$ are uncrossed; such a drawing restores $G$ by
+    \cref{lem:5-cycle-path-expansion}.
 
-    If none of the preceding reductions is selected, we retain one pair
-    $(H,b)$ obtained by a 5-cycle-to-path reduction.  We call two such pairs
-    \df{isomorphic} if there is a graph isomorphism between their first
-    components that maps one marked vertex $b$ to the other.  A 1-planar
-    drawing of $H$ in which the three edges incident with $b$ are uncrossed
-    restores $G$ by \cref{lem:5-cycle-path-expansion}.
-
-    We assign every graph $G$ to the first applicable construction above,
-    preferring a degree-six quotient when both types of quotient exist.
-    The double 5-cycle reduction applies to $254{,}354{,}420$ graphs,
-    degree-six quotients are selected for $350{,}383{,}009$ graphs,
-    degree-seven quotients for $45{,}970{,}275$ graphs, and marked pairs
-    $(H,b)$ for the remaining $1{,}450{,}054$ graphs.  These four numbers sum
-    to $652{,}157{,}758$.  Isomorphic quotients and isomorphic marked pairs
-    are identified; one representative of each resulting class is called a
-    \df{reduced record}.  The latter three constructions produce
-    $3{,}788{,}793$ reduced records.
-
-    For every reduced record, we either find the corresponding certificate
-    described above or directly verify every original graph assigned to the
-    record.  A direct verification finds a crossing pattern $M$ such that
-    $G_M$ is planar.  Thus every graph is covered by the double reduction, a
-    certified reduced record, or a direct verification, and is therefore
-    1-planar.
+    \smallskip
+    \noindent\emph{Fallbacks.}
+    We allow $60$ seconds to find the required drawing or drawings for each
+    reduced record.  If the computation times out before finding all of
+    them, we directly verify every original graph assigned to that record;
+    we call these graphs \emph{fallbacks}.  Altogether,
+    $1{,}522{,}464$ graphs are verified in this way, as reported in
+    \cref{tab:cubic28-runtime}.  For each of them, the computation finds a
+    crossing pattern $M$ such that $G_M$ is planar.  Thus every graph is
+    covered by the double reduction, the drawings found for its reduced
+    record, or a direct fallback verification, and is therefore 1-planar.
 \end{proof}
 
 \begin{figure}[!ht]
