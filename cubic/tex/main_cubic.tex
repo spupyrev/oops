@@ -661,17 +661,17 @@ running times are summarized in \cref{tab:cubic28-runtime}.
 We first describe the mathematical objects checked in these computations.  A
 \df{crossing pattern} in a graph $G$ is a set $M$ of unordered pairs of
 nonadjacent edges such that no edge occurs in more than one pair.  Let
-$\operatorname{supp}(M)$ be the set of edges occurring in the pairs of $M$,
-and let $G_M$ be obtained by replacing each pair $\{uv,xy\}\in M$ with a new
-vertex adjacent to $u,v,x,y$.
+us say that $M$ \df{avoids} an edge, or a set of edges, if none of those
+edges occurs in a pair of $M$.  Let $G_M$ be obtained by replacing each pair
+$\{uv,xy\}\in M$ with a new vertex adjacent to $u,v,x,y$.
 If $G_M$ is planar, then $G$ is 1-planar.  Indeed, consider a planar embedding
 of $G_M$ and a small disk around each new vertex.  If the two portions of each
 original edge alternate around the new vertex, replace that vertex by a
 crossing; otherwise join the two portions of each original edge without a
 crossing.  Since no edge belongs to two pairs of $M$, every edge is crossed at
-most once.  Moreover, every edge outside $\operatorname{supp}(M)$ is
-uncrossed.  The computational proofs below consist of finding such crossing
-patterns and testing the planarity of the corresponding graphs $G_M$.
+most once.  Moreover, every edge avoided by $M$ is uncrossed.  The
+computational proofs below consist of finding such crossing patterns and
+testing the planarity of the corresponding graphs $G_M$.
 
 \begin{fact}\label{clm:flexible22}
     Every biconnected, nonplanar cubic graph with $n\leq 22$ and girth $\geq 4$
@@ -679,12 +679,12 @@ patterns and testing the planarity of the corresponding graphs $G_M$.
 \end{fact}
 
 \begin{proof}[Proof (computational)]
-    This family contains $1{,}538{,}493$ isomorphism classes.  For every
-    graph $G$ in the enumeration and every set
+    There are $1{,}538{,}493$ biconnected, nonplanar cubic graphs with
+    $n\leq22$ and girth $\geq4$, up to isomorphism.  For every such graph $G$
+    and every set
     $F\subseteq E(G)$ with $|F|\leq 3$, the computation found a crossing
-    pattern $M$ such that $G_M$ is planar and
-    $F\cap\operatorname{supp}(M)=\varnothing$.  Hence $G$ has a 1-planar
-    drawing in which every edge of $F$ is uncrossed.
+    pattern $M$ such that $G_M$ is planar and $M$ avoids $F$.  Hence $G$ has
+    a 1-planar drawing in which every edge of $F$ is uncrossed.
 \end{proof}
 
 \begin{fact}\label{clm:flexible24}
@@ -693,11 +693,12 @@ patterns and testing the planarity of the corresponding graphs $G_M$.
 \end{fact}
 
 \begin{proof}[Proof (computational)]
-    This family contains $1{,}620{,}470$ isomorphism classes.  For every graph
-    $G$ in the enumeration and every set $F\subseteq E(G)$ with $|F|\leq 2$,
-    the computation found a crossing pattern $M$ such that $G_M$ is planar and
-    $F\cap\operatorname{supp}(M)=\varnothing$.  Thus every edge of $F$ is
-    uncrossed in the resulting 1-planar drawing.
+    There are $1{,}620{,}470$ biconnected, nonplanar cubic graphs with
+    $n=24$ and girth $\geq5$, up to isomorphism.  For every such graph $G$
+    and every set $F\subseteq E(G)$ with $|F|\leq 2$, the
+    computation found a crossing pattern $M$ such that $G_M$ is planar and
+    $M$ avoids $F$.  Thus every edge of $F$ is uncrossed in the resulting
+    1-planar drawing.
 \end{proof}
 
 \begin{fact}\label{clm:flexible26}
@@ -706,57 +707,76 @@ patterns and testing the planarity of the corresponding graphs $G_M$.
 \end{fact}
 
 \begin{proof}[Proof (computational)]
-    There are $31{,}478{,}465$ pairwise nonisomorphic biconnected, nonplanar
-    cubic graphs of order 26 and girth at least five.  Of these,
-    $31{,}297{,}238$ have girth five and $181{,}227$ have larger girth.
+    There are $31{,}478{,}465$ biconnected, nonplanar cubic graphs with
+    $n=26$ and girth $\geq5$, up to isomorphism.
+    We first consider the subset of $181{,}227$ graphs having girth $\geq 6$,
+    since they can be tested directly.  For every such graph $G$ and every edge
+    $e\in E(G)$, the computation found a crossing pattern $M$ such that
+    $G_M$ is planar and $M$ avoids $e$.  Hence every such graph is
+    $1$-flexible.
 
-    First consider a graph $G$ of girth five.  For every 5-cycle $C$ of $G$,
-    contract $C$ to a vertex $z$, obtaining an order-22 graph $J_C$.  The
-    girth assumption ensures that the five edges incident with $z$ have
-    distinct other endpoints.  We give each $J_C$ a standardized name so that
-    two such graphs receive the same name exactly when they are identical up
-    to renaming their vertices.  Assign $G$ to the lexicographically least name
-    obtained from its 5-cycles, and identify equal names assigned to
-    different graphs.  For every retained name, choose one representative
-    graph $J$ and call it a \df{core}.  This procedure produces
-    $4{,}700{,}649$ cores.
+    It remains to consider graphs with girth $=5$.  Since there are
+    $31{,}297{,}238$ such graphs, testing their $1$-flexibility directly
+    would be too expensive.  Instead, we apply vertex reductions to every
+    graph and group instances that produce the same reduced graph.
+    By \cref{lem:5-cycle-star-expansion}, suitable drawings
+    of one reduced graph prove the $1$-flexibility of every graph obtained by
+    expanding its degree-five vertex into a 5-cycle.  We test one
+    representative from each group; if the required drawings are not found,
+    we test all possible expansions directly. Next we discuss the procedure
+    in more details.
 
-    Let $z$ be the degree-five vertex of a core $J$, and let
-    $S=\{s_0,\ldots,s_4\}$ be the set of edges incident with $z$.  A
-    \df{parent} of $J$ is a cubic graph obtained by replacing $z$ with a
-    5-cycle and attaching the edges in $S$ bijectively to its vertices.
-    Every graph assigned to $J$ is a parent of $J$.
+    For each graph $G$ of girth five, choose a 5-cycle $C$, apply the vertex reduction
+    to $C$, and denote the resulting order-22 graph by $H$.  Since $G$ has
+    girth five, the five attachments of $H$ have distinct other endpoints.
+    After identifying isomorphic reduced graphs and retaining one
+    representative of each isomorphism class, we obtain $4{,}700{,}649$
+    graphs, which we call \df{cores}.
+    Fix a core $H$, and let $S\subseteq E(H)$ be the set of its five edge
+    attachments.  A \df{parent} of $H$ is a cubic graph obtained by replacing the
+    degree-five vertex of $H$ with a 5-cycle and attaching the edges in $S$
+    bijectively to its vertices.
+    By construction, every original graph $G$ is a parent of one of the
+    cores.
 
-    The computation searches for the following certificates for each core
-    $J$:
+    Now our goal is to prove that every parent of a given core $H$ is $1$-flexible.
+    That is, for every edge of a parent, we need a 1-planar drawing in which
+    that edge is uncrossed.  An edge of a parent can be either an edge of the
+    inserted 5-cycle or an edge inherited from $H$.
+
     \begin{enumerate}[(a)]
-        \item a crossing pattern $M_0$ such that $J_{M_0}$ is planar and
-        $S\cap\operatorname{supp}(M_0)=\varnothing$;
-        \item for every edge $e\in E(J)$, a crossing pattern $M_e$ such that
-        $J_{M_e}$ is planar, $e\notin\operatorname{supp}(M_e)$, and at least
-        three suitable attachments are outside
-        $\operatorname{supp}(M_e)$.  All five attachments are suitable when
-        $e\notin S$, whereas only the other four are suitable when $e\in S$.
+        \item Consider an edge of the inserted 5-cycle.  By part~(i) of
+        \cref{lem:5-cycle-star-expansion}, it is enough to have a 1-planar
+        drawing of $H$ in which all five attachments are uncrossed.  The
+        computation searches for a crossing pattern $M$ such that $H_M$ is
+        planar and $M$ avoids $S$.
+
+        \item Consider an edge inherited from some $e\in E(H)$.  By part~(ii)
+        of \cref{lem:5-cycle-star-expansion}, it is enough to have a 1-planar
+        drawing of $H$ in which $e$ and at least three attachments other than
+        $e$ are uncrossed.  For every $e\in E(H)$, the computation searches
+        for a crossing pattern $M$ such that $H_M$ is planar, $M$ avoids $e$,
+        and $M$ avoids at least three attachments different from $e$.
     \end{enumerate}
-    If these certificates are found, every parent of $J$ is $1$-flexible.
-    Indeed, an edge on the restored 5-cycle is kept uncrossed by (a) and
-    part~(i) of \cref{lem:5-cycle-star-expansion}.  Every other edge
-    corresponds to an edge $e$ of $J$ and is kept uncrossed by (b) and
-    part~(ii) of the same lemma.
 
-    Each core is handled in one of two ways.  Either the computation finds
-    all certificates above, or it constructs the parents corresponding to
-    all $(5-1)!/2=12$ cyclic orders of the five attachments and directly
-    verifies every resulting biconnected, nonplanar graph of order 26 and
-    girth at least five as $1$-flexible.  Since every graph assigned to the
-    core occurs among these parents, both alternatives provide complete
-    coverage.
+    We allow $120$ seconds to process each core.  For most cores, the solver
+    finds all the required patterns within this limit; see
+    \cref{tab:cubic28-runtime}.  For a few cores, however, the computation
+    times out before doing so; we call these cores \emph{fallbacks}.  In our
+    experience, such timeouts almost always indicate that one of the
+    required patterns does not exist, since proving unsatisfiability is
+    substantially more difficult than finding a solution.  This does not
+    invalidate the claim: the conditions in
+    \cref{lem:5-cycle-star-expansion} are sufficient but not necessary for
+    the parents to be $1$-flexible.  We therefore handle each fallback by
+    testing its parents directly. Up to
+    rotation and reflection, there are $(5-1)!/2=12$ cyclic orders of the
+    five attachments around the inserted 5-cycle.  The computation
+    constructs all 12 parents and verifies the $1$-flexibility of every
+    resulting parent that is biconnected, nonplanar, and has girth at least
+    five.
 
-    Finally, for each of the $181{,}227$ graphs of girth at least six and
-    every edge $e$ of that graph, the computation finds a crossing pattern
-    whose planarization is planar and whose support avoids $e$.  These graphs
-    are therefore also $1$-flexible.  Hence every graph in the input family
-    is $1$-flexible.
+    Hence every graph in the input family is $1$-flexible.
 \end{proof}
 
 \begin{fact}\label{clm:girth5-28}
@@ -765,8 +785,8 @@ patterns and testing the planarity of the corresponding graphs $G_M$.
 \end{fact}
 
 \begin{proof}[Proof (computational)]
-    There are $652{,}157{,}758$ pairwise nonisomorphic biconnected,
-    nonplanar cubic graphs of order 28 and girth five.  Fix such a graph $G$.
+    There are $652{,}157{,}758$ biconnected, nonplanar cubic graphs with
+    $n=28$ and girth $5$, up to isomorphism.  Fix such a graph $G$.
     For every 5-cycle $C=(v_0,\ldots,v_4)$ of $G$, we consider all its path
     reductions.  Write $H$ for a resulting order-26 graph and $abc$ for its
     new path, with middle vertex $b$.  The
@@ -883,9 +903,9 @@ patterns and testing the planarity of the corresponding graphs $G_M$.
 \end{fact}
 
 \begin{proof}[Proof (computational)]
-    This family contains $4{,}624{,}501$ isomorphism classes.  For every graph
-    $G$ in the enumeration, the computation found a crossing pattern $M$ such
-    that $G_M$ is planar.  Hence every graph in the family is 1-planar.
+    There are $4{,}624{,}501$ biconnected, nonplanar cubic graphs with
+    $n=28$ and girth $\geq6$, up to isomorphism.  The computation verified
+    that every such graph is 1-planar.
 \end{proof}
 
 
