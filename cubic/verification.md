@@ -1,7 +1,9 @@
 # Reproducing the five computational facts
 
-This script verifies that every cubic graph with $n\le 28$ is 1-planar.
-It uses 48 parallel jobs; change `JOBS` below for a different machine.
+These commands reproduce Facts 1–5 in Section 4.2. Together with the paper's
+combinatorial reductions, these facts establish that every subcubic graph
+with fewer than 30 vertices is 1-planar.
+The commands use 48 parallel jobs; change `JOBS` below for a different machine.
 
 ## Prerequisites
 
@@ -239,8 +241,11 @@ test "$(sum_counter '#unknown' verification/claim3/claim3b-logs/*.log)" -eq 0
 
 ### Prepare data
 
-Generate and classify the Fact 4 graphs.  Each output line is `D` or a
-`B`, `C`, or `R` record followed by its code.
+Generate and classify the Fact 4 graphs. The output labels correspond to
+the four cases in the proof: `D` is the double 5-cycle reduction (a),
+`B` is a degree-six quotient (b), `C` is a degree-seven quotient (c), and
+`R` is a pair $(H,b)$ (d). Each output line is `D` or one of the labels
+`B`, `C`, or `R` followed by the code of the reduced instance.
 
 ```bash
 generate_minibaum_parts 28 5 verification/claim4-biconnected-nonplanar exact
@@ -268,7 +273,7 @@ awk '
 test "$(wc -l < verification/claim4.g6)" -eq 3788793
 ```
 
-### Verify records
+### Verify reduced instances
 
 ```bash
 mkdir verification/claim4/certificate-logs \
